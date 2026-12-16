@@ -1,0 +1,193 @@
+/* Natural page scroll holds the camera in place. The stage releases at the last pose. */
+.nitro {
+  --travel: 0;
+  position: relative;
+  scroll-margin-top: -26px;
+  background: #000;
+  isolation: isolate;
+}
+.nitro-page {
+  margin-top: calc(-1 * (var(--header) + var(--bar-top)));
+}
+body:has(.nitro-page) {
+  background: #000;
+}
+.nitro-active {
+  height: 390svh;
+}
+@media (scripting: enabled) {
+  .nitro:not(.nitro-static) {
+    height: 390svh;
+  }
+  .nitro-page:not(.nitro-static, .nitro-live) .nitro-space {
+    background: url("/images/nitro-closed.webp") center / contain no-repeat;
+  }
+  .nitro-page:not(.nitro-static) .nitro-poster {
+    visibility: hidden;
+  }
+}
+.nitro-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 305px;
+  isolation: isolate;
+  overflow: clip;
+  background: radial-gradient(ellipse 75% 40% at 50% 49%, #3b3b3b 0%, #171717 48%, transparent 100%), #000;
+}
+.nitro-pin:before,
+.nitro-pin:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.nitro-pin:before {
+  inset: 0;
+  background-image: radial-gradient(circle, #ffffff35 0.6px, transparent 0.9px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 84% 47% at center, #0000 26%, #0009 65%, #0000);
+}
+.nitro-pin:after {
+  left: 50%;
+  bottom: 17%;
+  width: min(81%, 89svh);
+  height: 7%;
+  transform: translateX(-50%) scaleX(calc(0.7 + 0.3 * var(--travel)));
+  background: radial-gradient(ellipse, #000 14%, transparent 66%);
+}
+.nitro-space {
+  position: absolute;
+  inset: 20% 0 15%;
+  pointer-events: none;
+}
+.nitro-space canvas,
+.nitro-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nitro-poster,
+.nitro-frames {
+  object-fit: contain;
+}
+.nitro-live .nitro-poster {
+  visibility: hidden;
+}
+.nitro:not(.nitro-live) canvas {
+  visibility: hidden;
+}
+.nitro-heading,
+.nitro-tools {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nitro-heading {
+  top: 6%;
+  pointer-events: none;
+  opacity: clamp(0, 3.5 - var(--travel) * 9, 1);
+}
+.nitro-page .nitro-heading {
+  top: calc(6svh + (1 - min(1, var(--travel) * 5)) * (var(--header) + var(--bar-top)));
+}
+.nitro-heading :is(h1, h2) {
+  font-size: clamp(32px, 4vw, 65px);
+  letter-spacing: -0.052em;
+}
+.nitro-tools {
+  bottom: max(4%, env(safe-area-inset-bottom));
+}
+.nitro-scroll,
+.nitro-scroll span,
+.nitro-tools a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-size: clamp(12px, 3.2vw, 15px);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.nitro-scroll {
+  display: none;
+  color: #d3d3d3;
+}
+.nitro-scroll svg {
+  color: white;
+}
+.nitro-live .nitro-scroll {
+  display: flex;
+}
+.nitro:not(.nitro-end) .nitro-scroll span:nth-child(2),
+.nitro-end .nitro-scroll span:first-child {
+  display: none;
+}
+.nitro-tools a {
+  margin-left: auto;
+}
+.nitro-live .nitro-tools:before,
+.nitro-live .nitro-tools:after {
+  content: "";
+  position: absolute;
+  inset: -9px 0 auto;
+  height: 1px;
+  background: #ffffff33;
+}
+.nitro-live .nitro-tools:after {
+  background: #fff;
+  box-shadow: 0 0 9px #fff9;
+  transform-origin: left center;
+  transform: scaleX(var(--travel));
+}
+@media (hover: hover) {
+  .nitro-tools svg {
+    transition: transform 230ms ease-out;
+  }
+  .nitro-tools a:hover svg,
+  .nitro-scroll:hover svg {
+    transform: translateY(3px);
+  }
+  .nitro-scroll:hover {
+    color: white;
+  }
+}
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+  .nitro-space {
+    inset: 9% 1.5% 13%;
+  }
+  .nitro-pin {
+    background: radial-gradient(ellipse 62% 55% at 50% 48%, #383838 0%, #161616 48%, transparent 95%), #000;
+  }
+  .nitro-pin:after {
+    bottom: 11%;
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  .nitro-space {
+    inset: 14% 0 15%;
+  }
+  .nitro-pin:after {
+    bottom: calc(26% - 8% * var(--travel));
+    background: radial-gradient(ellipse, #000e 4%, transparent 68%);
+  }
+}
+@media (max-height: 520px) {
+  .nitro-heading :is(h1, h2) {
+    font-size: 24px;
+  }
+  .nitro-heading {
+    top: 4%;
+  }
+  .nitro-tools {
+    bottom: 1%;
+  }
+  .nitro-space {
+    inset: 10% 12% 16%;
+  }
+}
