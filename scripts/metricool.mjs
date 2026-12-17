@@ -75,7 +75,6 @@ export async function connect(token) {
   version = init.protocolVersion;
   await rpc("notifications/initialized", {}, true);
   return {
-    list: async () => (await rpc("tools/list", {})).tools,
     call: async (name, args) => {
       const result = await rpc("tools/call", { name, arguments: args });
       return result.structuredContent ?? JSON.parse(result.content[0].text);

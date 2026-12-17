@@ -43,16 +43,6 @@ export function summarize({ headers, rows }, through) {
         (n) => (typeof n === "string" && /^\d+(?:\.0+)?$/.test(n)) || (Number.isSafeInteger(n) && n >= 0),
       )
     ) {
-      console.error("Recusado", channel, "formato inesperado", [
-        ...new Set(
-          counts.map((n) =>
-            String(n)
-              .slice(0, 20)
-              .replace(/\d+/g, "N")
-              .replace(/[^N.,+-]/g, "?"),
-          ),
-        ),
-      ]);
       throw Error("Contagem inválida");
     }
     views[channel] = counts.reduce((sum, n) => sum + Number(n), 0);
