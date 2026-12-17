@@ -6,7 +6,11 @@
   "trailingSlash": true,
   "redirects": [
     { "source": "/en/", "destination": "/", "permanent": true },
-    { "source": "/en/:page/", "destination": "/:page/", "permanent": true }
+    {
+      "source": "/en/:page(about|projects|media-kit|contact|partnerships)/",
+      "destination": "/:page/",
+      "permanent": true
+    }
   ],
   "git": {
     "deploymentEnabled": {

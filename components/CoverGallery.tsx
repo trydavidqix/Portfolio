@@ -1,15 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { Socials } from "./Brand";
 import { href, t, type LocaleProps } from "./data";
 import styles from "./Home.module.css";
 
 const slides = [
-  { image: "david-capa", page: "about", focus: "50% 1%" },
-  { image: "setup", page: "setup", focus: "50% 50%" },
-  { image: "david-trilha", page: "about", focus: "50% 2%" },
+  { image: "david-capa", focus: "50% 1%" },
+  { image: "david-trilha", focus: "50% 2%" },
 ] as const;
 
 function usePhotoSwipe(change: (step: number) => void) {
@@ -60,16 +59,14 @@ export function CoverGallery({ lang }: LocaleProps) {
     [],
   );
   const photos = usePhotoSwipe(change);
-  const isSetup = current.page === "setup";
-  const ActionIcon = isSetup ? ArrowUpRight : ArrowDown;
   return (
     <div role="group" aria-label={tr("Galeria de capa", "Cover photos")}>
       <div className={styles.photos} ref={photos}>
-        <a href={href(lang, current.page)}>
+        <a href={href(lang, "about")}>
           <img
             key={current.image}
             src={"/images/" + current.image + ".webp"}
-            alt={isSetup ? tr("Conheça meu setup", "Explore my setup") : tr("Sobre David", "About David")}
+            alt={tr("Sobre David", "About David")}
             style={{ objectPosition: current.focus }}
             fetchPriority="high"
           />
@@ -79,9 +76,8 @@ export function CoverGallery({ lang }: LocaleProps) {
         <div className="home-networks">
           <Socials lang={lang} />
         </div>
-        <a className={styles.explore} href={isSetup ? href(lang, "setup") : "#profile"}>
-          {isSetup ? tr("Ver Nitro", "View Nitro") : tr("Ver bio", "View bio")}{" "}
-          <ActionIcon size={20} strokeWidth={1.3} />
+        <a className={styles.explore} href="#profile">
+          {tr("Ver bio", "View bio")} <ArrowDown size={20} strokeWidth={1.3} />
         </a>
         <div className={styles.pager}>
           <button type="button" onClick={() => change(-1)} aria-label={tr("Foto anterior", "Previous photo")}>

@@ -1,13 +1,12 @@
 import { existsSync } from "node:fs";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { isWorld, labels, pages, t, worldCopy } from "../../components/data";
+import { labels, pages, t } from "../../components/data";
 import "../style.css";
 import "../content.css";
 import "../contact.css";
 import "../navigation.css";
 import "../socials.css";
-import "../nitro.css";
 
 import { resolveRoute, type RouteProps } from "../routes";
 
@@ -25,17 +24,6 @@ export async function generateMetadata(props: RouteProps): Promise<Metadata> {
   const tr = t(lang);
   const name = labels(lang)[page];
   const icons = { icon: "/icon.svg" };
-  if (isWorld(page)) {
-    const { intro } = worldCopy(lang)[page];
-    const topic = {
-      ai: tr("Vídeos com IA", "AI videos"),
-      gaming: tr("Jogos e lives", "Games and streams"),
-      tech: tr("Testes de equipamentos", "Gear reviews"),
-      vlogs: tr("Rotina em Portugal", "Life in Portugal"),
-    };
-    return { title: name + " — " + topic[page] + " | David William", description: intro, icons };
-  }
-
   const title = page === "media-kit" ? tr("Media Kit para marcas", "Media Kit for brands") : name;
   const descriptions = {
     "": tr(
@@ -61,10 +49,6 @@ export async function generateMetadata(props: RouteProps): Promise<Metadata> {
     partnerships: tr(
       "Escolha entre oito formatos de parceria com David William, de vídeos patrocinados e conteúdo UGC a reviews e cobertura de eventos.",
       "Choose from eight ways to work with David William, including sponsored videos, UGC, product reviews and event coverage.",
-    ),
-    setup: tr(
-      "Explore o Acer Nitro em 3D e veja como organizo a mesa para jogar, transmitir ao vivo e editar vídeos.",
-      "Explore my Acer Nitro in 3D and see how I set up my desk for gaming, streaming and editing videos.",
     ),
   };
   return {

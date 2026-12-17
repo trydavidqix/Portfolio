@@ -73,7 +73,7 @@ test("mobile navigation has one contact link, returns focus and closes across br
   await checkAccessibility(page);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Next photo" }).click();
-  await expect(page.getByRole("link", { name: "View Nitro" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "View bio" })).toBeVisible();
   await checkAccessibility(page);
 });
 
@@ -103,60 +103,6 @@ test("proposal links, language changes and the contact shortcut keep the request
   await expect(page.locator("#proposal input[name=company]")).toBeInViewport();
   await page.goto("/contact/?type=900");
   await expect(page.locator("select")).toHaveValue("");
-});
-
-test("setup keeps the notebook between the fixed header, title and controls throughout the scroll", async ({
-  page,
-}) => {
-  await page.addInitScript(() =>
-    Object.defineProperty(window, "WebGL2RenderingContext", { value: undefined }),
-  );
-  for (const lang of ["pt", "en"] as const) {
-    await page.goto(href(lang, "setup"));
-    const track = page.locator("#nitro");
-    await expect(track).toHaveClass(/nitro-live/);
-    await page.evaluate(() => document.fonts.ready);
-    for (const [width, height] of [
-      [320, 568],
-      [667, 320],
-      [844, 390],
-      [850, 800],
-      [931, 1280],
-      [1024, 768],
-      [1440, 900],
-    ]) {
-      await page.setViewportSize({ width, height });
-      for (const fraction of [0, 0.2, 0.6, 1]) {
-        await track.evaluate(
-          (el, p) =>
-            scrollTo({
-              top: (el.clientHeight - el.firstElementChild!.clientHeight) * p,
-              behavior: "instant",
-            }),
-          fraction,
-        );
-        await expect
-          .poll(() => track.evaluate((el) => Number(el.style.getPropertyValue("--travel"))))
-          .toBeCloseTo(fraction, 2);
-        const issues = await page.evaluate(() => {
-          const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-          const title = box("#setup-title"),
-            scene = box(".nitro-space"),
-            controls = box(".nitro-tools");
-          return [
-            box("header").bottom > title.top + 1 && "header",
-            title.bottom > scene.top && "heading",
-            scene.bottom > controls.top && "controls",
-            controls.bottom > innerHeight + 1 && "viewport",
-            [...document.querySelectorAll(".notes article, .notes span, .nitro-tools")].some(
-              (el) => el.scrollWidth > el.clientWidth + 1,
-            ) && "text",
-          ].filter(Boolean);
-        });
-        expect(issues, [lang, width, height, fraction].join(" ")).toEqual([]);
-      }
-    }
-  }
 });
 
 test("missing URLs return a real 404 with both routes home", async ({ page }) => {

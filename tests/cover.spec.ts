@@ -1,8 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 
-test("the cover cycles through the portraits and setup and links to the selected destination", async ({
-  page,
-}) => {
+test("the cover cycles through the two portraits and links to the biography", async ({ page }) => {
   await page.goto("/");
   const gallery = page.getByRole("group", { name: "Cover photos" });
   const previous = gallery.getByRole("button", { name: "Previous photo" });
@@ -14,9 +12,9 @@ test("the cover cycles through the portraits and setup and links to the selected
   await expect(photos.last()).toHaveAttribute("src", "/images/david-trilha.webp");
   await next.click();
   await next.press("Enter");
-  await expect(gallery.getByRole("link", { name: "View Nitro" })).toHaveAttribute("href", "/setup/");
-  await gallery.getByRole("link", { name: "Explore my setup" }).click();
-  await expect(page).toHaveURL(/\/setup\/$/);
+  await expect(gallery.getByRole("link", { name: "View bio" })).toHaveAttribute("href", "#profile");
+  await gallery.getByRole("link", { name: "About David" }).click();
+  await expect(page).toHaveURL("/about/");
 });
 
 test("personal portraits load on the home and about pages in both languages", async ({ page }) => {
@@ -79,7 +77,7 @@ test.describe("touch cover", () => {
     const gallery = page.getByRole("group", { name: "Galeria de capa" });
     await expect(gallery.getByRole("button", { name: "Foto anterior" })).toBeVisible();
     await swipe(gallery.locator("img").first(), "left");
-    await expect(gallery.locator("img").first()).toHaveAttribute("src", "/images/setup.webp");
+    await expect(gallery.locator("img").first()).toHaveAttribute("src", "/images/david-trilha.webp");
     await expect(page).toHaveURL("/pt/");
     await gallery.getByRole("button", { name: "Foto anterior" }).tap();
     await gallery.getByRole("link", { name: "Ver bio" }).tap();

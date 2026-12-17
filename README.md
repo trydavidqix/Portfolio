@@ -1,26 +1,14 @@
 # David William • Portfólio de criação e desenvolvimento
 
-Portfólio mobile first em português e inglês com Next.js, TypeScript, CSS e Three.js. As 11 páginas abrem em inglês na raiz. O seletor mantém a página atual ao mudar para português em `/pt/`. Os antigos links em `/en/` redirecionam para os endereços em inglês na Vercel. A publicação é estática e inclui fontes e imagens locais.
+Portfólio mobile first em português e inglês com Next.js, TypeScript e CSS. As seis páginas abrem em inglês na raiz. O seletor mantém a página atual ao mudar para português em `/pt/`. Os antigos links em `/en/` redirecionam para os endereços em inglês na Vercel. A publicação é estática e inclui fontes e imagens locais.
 
 ## Capa e navegação
 
-A [página inicial](http://127.0.0.1:4173/) reúne a capa fotográfica, a bio e os links para parcerias e Media Kit. Use as setas ou deslize as fotos na horizontal para alternar entre dois retratos e uma foto do setup. O retrato leva à biografia e a foto do setup abre o Nitro em 3D. Os retratos são fotos pessoais de David, otimizadas em WebP.
+A [página inicial](http://127.0.0.1:4173/) reúne a capa fotográfica, a bio e os links para parcerias e Media Kit. Use as setas ou deslize as fotos na horizontal para alternar entre dois retratos que levam à biografia. Os retratos são fotos pessoais de David, otimizadas em WebP.
 
 A [estrutura da capa](components/Home.tsx) é renderizada na geração do site. A [galeria](components/CoverGallery.tsx) controla os gestos e as setas. O layout segue a [referência Beige Neutral do Canva](https://www.canva.com/templates/EAFKq42GVc0-beige-neutral-ugc-creator-portfolio-presentation/). Os [estilos da capa](components/Home.module.css) adaptam as fotos e os títulos para cada largura. Os [estilos de base](app/style.css) definem a paleta e as fontes locais Italiana, Barlow Semi Condensed e Geist.
 
 A assinatura na capa, no Sobre e no Media Kit usa a Autography com licença web. O arquivo fica fora do Git. A produção usa `SIGNATURE_OTF_BR` na Vercel com os bytes do OTF comprimidos com Brotli e codificados em base64. O script `scripts/prepare-signature.mjs` confere a integridade antes do build. Para testar com o arquivo licenciado localmente, use `public/fonts/autography.otf`. Sem ele, o desenvolvimento local usa Mrs Saint Delafield (OFL). O build de produção na Vercel exige a Autography.
-
-## Nitro em 3D
-
-Abra [Meu setup](http://127.0.0.1:4173/setup/) para ver apenas o Nitro. A rolagem abre a tela e separa as peças. Ao subir, a sequência se inverte. O botão no canto inferior esquerdo também avança por etapas.
-
-A animação do notebook acompanha a rolagem automaticamente. A preferência de redução de movimento do sistema desativa a inclinação pelo mouse e reduz a suavização da câmera.
-
-Quando o navegador não consegue renderizar com WebGL 2, a [versão em quadros](components/nitroFrames.ts) segue a mesma rolagem, sem a inclinação pelo mouse. Os 81 quadros são gerados a partir da cena com `node tests/nitro-frames.mjs` e agrupados em nove imagens em `public/images/nitro-seq-*.webp`. Para regenerá-los, use a prévia com WebGL 2, Playwright e FFmpeg e gere o site novamente.
-
-O [modelo](components/nitroParts.ts) é uma interpretação artística do Acer Nitro V 16 AI, com [texturas originais](components/nitroSurfaces.ts). As proporções e os encaixes são aproximados. A composição usa como referência a figura 1-86 do [guia da Acer](https://global-download.acer.com/GDFiles/Document/Lifecycle%20Ext.%20Guide/Lifecycle%20Ext.%20Guide_Acer_1.0_A_A.pdf?BC=ACER&LC=en&OS=ALL&SC=AAP_10&Step3=NITRO+ANV16-61&acerid=638865072833389376#page=81) e as [fotos do ANV16-42](https://laptopmedia.com/guides/how-to-open-acer-nitro-v-16-ai-anv16-42-disassembly-and-upgrade-options/). A [demonstração de Mason Obegi](https://masonobegi.com/demos/exploded-view) inspirou o movimento. Não há legendas sobre os componentes.
-
-O [controle da seção](components/Nitro.tsx) carrega o [renderizador](components/nitroMotion.ts) quando a seção se aproxima da tela. A câmera se adapta ao espaço disponível a cada pose. A [folha de estilos](app/nitro.css) controla a duração da rolagem. Com a prévia em execução, Playwright e FFmpeg instalados, use `node tests/nitro-preview.mjs --poster` para atualizar as imagens estáticas e `node tests/nitro-preview.mjs` para gerar o vídeo e as capturas na pasta `entrega`.
 
 ## Como abrir
 
@@ -42,13 +30,11 @@ O navegador lê `/live-status.json` a cada cinco segundos enquanto a página est
 
 - [Dados, redes, links e métricas](components/data.ts) reúne os textos compartilhados e as publicações. Os canais de vídeo pertencem à marca Davidwilliamdot no Metricool. O perfil do GitHub é [@trydavidqix](https://github.com/trydavidqix).
 - [Projetos em destaque](components/GitHubProjects.tsx) apresenta [DailyVlog](https://github.com/trydavidqix/DailyVlog), [TurboCut](https://github.com/trydavidqix/TurboCut), [TeacherEN](https://github.com/trydavidqix/TeacherEN) e [TeacherFR](https://github.com/trydavidqix/TeacherFR). A página usa o [ícone do DailyVlog fornecido por David](public/images/dailyvlog-camera.webp) e o ícone do TurboCut. Os símbolos EN e FR são ilustrações criadas para o portfólio. Consulte os [créditos](public/project-credits.txt).
-- [Página inicial](components/Home.tsx), [páginas internas](components/Detail.tsx) e [formulário de contato](components/Widgets.tsx) têm os textos das duas línguas. A biografia, descrições de trabalho e equipamentos são rascunhos editoriais para o MVP.
-- [Imagens e prompts](docs/imagens.md) descreve as fotos pessoais, as capas ilustrativas dos vídeos e o acervo de versões anteriores. As imagens do site ficam em [public/images](public/images). O [acervo](docs/acervo) mantém os originais e as artes antigas fora do pacote de publicação.
+- [Página inicial](components/Home.tsx), [páginas internas](components/Detail.tsx) e [formulário de contato](components/Widgets.tsx) têm os textos das duas línguas.
+- [Imagens e prompts](docs/imagens.md) descreve as fotos pessoais, o acervo de versões anteriores. As imagens do site ficam em [public/images](public/images). O [acervo](docs/acervo) mantém os originais e as artes antigas fora do pacote de publicação.
 - [Estilos de base](app/style.css) e [estilos do conteúdo](app/content.css) incluem a adaptação a diferentes larguras e a impressão do media kit.
 
 ## O que funciona nesta versão
-
-As páginas de AI Lab, Tech Lab, Gaming Arena e Real Life continuam acessíveis por URL direta e ficam fora do menu. As galerias das páginas internas reúnem as publicações de cada tema e abrem os vídeos nas plataformas originais.
 
 O [Media Kit](components/ChannelViews.tsx) usa o [relatório público de visualizações](https://raw.githubusercontent.com/trydavidqix/Portfolio/channel-data/channel-views.json). A página consulta os dados ao abrir, ao voltar à aba e a cada minuto enquanto estiver visível. O GitHub pode manter a versão anterior em cache por alguns minutos. Se houver falha, a página preserva a última leitura válida do navegador ou mostra a [cópia incluída na exportação](public/channel-views.json). A data exibida acompanha a leitura. Uma janela móvel pode diminuir quando um dia sai da contagem.
 
@@ -68,4 +54,4 @@ A ativação foi feita para a prévia em `http://127.0.0.1:4173/`. Ao publicar e
 
 ## Verificação
 
-Execute `npm run check` para validar os tipos. Para os testes de interface, instale o Chromium com `npx playwright install chromium` se necessário. Depois da build, rode `npm test`. Os testes verificam as 22 rotas, acessibilidade com axe-core, a navegação, o idioma, os quatro projetos, a animação do Nitro, o formulário, o modo de impressão, a galeria de fotos e a preferência de movimento.
+Execute `npm run check` para validar os tipos. Para os testes de interface, instale o Chromium com `npx playwright install chromium` se necessário. Depois da build, rode `npm test`. Os testes verificam as 12 rotas, acessibilidade com axe-core, a navegação, o idioma, os quatro projetos, o formulário, o modo de impressão, a galeria de fotos e a preferência de movimento.

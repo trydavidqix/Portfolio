@@ -2,9 +2,11 @@ import { expect, test } from "@playwright/test";
 import { pages, href, contactFormId } from "../components/data";
 
 test("Removed pages are unavailable in both languages", async ({ request }) => {
-  for (const path of ["/live/", "/pt/live/", "/desk/", "/pt/desk/", "/tools/", "/pt/tools/"]) {
-    const response = await request.get(path);
-    expect(response.status(), path).toBe(404);
+  for (const path of ["live", "desk", "tools", "setup", "ai", "tech", "gaming", "vlogs"]) {
+    for (const prefix of ["/", "/pt/", "/en/"]) {
+      const url = prefix + path + "/";
+      expect((await request.get(url, { maxRedirects: 0 })).status(), url).toBe(404);
+    }
   }
 });
 
@@ -21,10 +23,9 @@ test("all pages fit narrow screens with working internal links", async ({ page, 
     expect(res?.ok(), path).toBeTruthy();
     await expect(
       page.locator(
-        'a:not([hreflang]):is([href$="/ai/"], [href$="/tech/"], [href$="/gaming/"], [href$="/vlogs/"])',
+        'a:is([href$="/setup/"],[href$="/ai/"],[href$="/tech/"],[href$="/gaming/"],[href$="/vlogs/"],[href$="/live/"],[href$="/desk/"],[href$="/tools/"])',
       ),
     ).toHaveCount(0);
-    await expect(page.locator('a:is([href$="/live/"], [href$="/desk/"], [href$="/tools/"])')).toHaveCount(0);
     await expect(page.getByText(/Salvar em PDF|Save as PDF|DW AI Hub|Setup 3D|3D setup/i)).toHaveCount(0);
     await expect(page.locator("footer .fine button, .motion-switch, .nitro-enable")).toHaveCount(0);
     await expect(page.getByText(/@davidwilliamdot/i)).toHaveCount(0);
@@ -97,22 +98,19 @@ test("mobile About page has no category cards", async ({ page }) => {
   await expect(page.locator("#universo, main .worlds, main .world")).toHaveCount(0);
 });
 
-test("direct gaming URL, language and video links", async ({ page }) => {
+test("English is the default and the language selector preserves the active page", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/pt/gaming/");
-  await expect(page.locator("h1")).toHaveText("Gaming Arena.");
-  await page.locator(".language").click();
-  await page.locator("#lang a[lang=en]").click();
-  await expect(page).toHaveURL(/\/gaming\/?$/);
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-
-  await expect(page.locator(".clip")).toHaveCount(3);
-  await expect(page.locator(".clip").first()).toHaveAttribute("href", /instagram/);
-  await expect(page.locator(".clip").first()).toContainText("One night in Vice City");
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.locator("#mobile a[href='/']").click();
-  await expect(page).toHaveURL("/");
-  await expect(page.locator("main h1")).toHaveText("UGC Creator Portfolio");
+  for (const slug of pages) {
+    await page.goto(href("en", slug));
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.locator(".language").click();
+    await page.locator("#lang a[lang=pt]").click();
+    await expect(page).toHaveURL(href("pt", slug));
+    await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+    await page.locator(".language").click();
+    await page.locator("#lang a[lang=en]").click();
+    await expect(page).toHaveURL(href("en", slug));
+  }
 });
 
 for (const [path, width] of [
@@ -331,8 +329,8 @@ test("mobile menu is accessible at both ends of the projects page", async ({ bro
   await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
   await expect(page.locator(".header")).toBeInViewport();
   await page.locator(".menu-button").tap();
-  await page.locator("#mobile a[href='/setup/']").tap();
-  await expect(page).toHaveURL(/\/setup\/?$/);
+  await page.locator("#mobile a[href='/media-kit/']").tap();
+  await expect(page).toHaveURL(/\/media-kit\/?$/);
   await page.close();
 });
 

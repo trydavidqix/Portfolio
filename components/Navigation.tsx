@@ -119,7 +119,6 @@ export function Navigation({ lang, page }: PageProps) {
         aria-label={tr("Principal", "Main")}
       >
         {primaryPages.map((slug) => link(slug))}
-        {link("setup")}
       </nav>
     </header>
   );
