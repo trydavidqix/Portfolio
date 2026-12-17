@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { pages, href } from "../components/data";
+import { pages, href, contactFormId } from "../components/data";
 
-test("Live Center is unavailable in both languages", async ({ request }) => {
-  for (const path of ["/live/", "/en/live/"]) {
+test("Removed pages are unavailable in both languages", async ({ request }) => {
+  for (const path of ["/live/", "/en/live/", "/desk/", "/en/desk/", "/tools/", "/en/tools/"]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(404);
   }
@@ -24,9 +24,12 @@ test("all pages fit narrow screens with working internal links", async ({ page, 
         'a:not([hreflang]):is([href$="/ai/"], [href$="/tech/"], [href$="/gaming/"], [href$="/vlogs/"])',
       ),
     ).toHaveCount(0);
-    await expect(page.locator('a[href="/live/"], a[href="/en/live/"]')).toHaveCount(0);
+    await expect(page.locator('a:is([href$="/live/"], [href$="/desk/"], [href$="/tools/"])')).toHaveCount(0);
+    await expect(page.getByText(/Salvar em PDF|Save as PDF|DW AI Hub|Setup 3D|3D setup/i)).toHaveCount(0);
     await expect(page.locator("footer .fine button, .motion-switch, .nitro-enable")).toHaveCount(0);
+    await expect(page.getByText("DW", { exact: true })).toHaveCount(0);
     await expect(page.locator("main h1")).toHaveCount(1);
+    expect(await page.content(), path).not.toMatch(/mailto:|@gmail\.com/i);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await page.evaluate(() => document.fonts.ready);
     const problems = await page.evaluate(() => {
@@ -49,6 +52,30 @@ test("all pages fit narrow screens with working internal links", async ({ page, 
   expect(failures).toEqual([]);
 });
 
+test("the signature fits the cover and both profile headings", async ({ page }) => {
+  for (const [width, height] of [
+    [320, 568],
+    [960, 520],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const path of ["/", "/about/", "/media-kit/"]) {
+      await page.goto(path);
+      const name = page.locator("main .signature");
+      await expect(name).toHaveText("David William");
+      await expect(name).toHaveCSS("text-transform", "none");
+      await expect(name).toHaveCSS("font-family", /Autography/);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      if (path === "/") {
+        const identity = await name.locator("..").boundingBox();
+        const title = await page.locator("#cover-title").boundingBox();
+        expect(identity!.y + identity!.height).toBeLessThan(title!.y);
+      }
+    }
+  }
+});
+
 test("mobile About page has no category cards", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
@@ -56,7 +83,7 @@ test("mobile About page has no category cards", async ({ page }) => {
   await expect(page.locator("#mobile")).toBeVisible();
   await page.locator("#mobile a[href='/about/']").click();
   await expect(page).toHaveURL(/\/about\/$/);
-  await expect(page.locator("main h1")).toHaveText("David William.");
+  await expect(page.locator("main h1")).toHaveText("David William");
   await expect(page.locator("#universo, main .worlds, main .world")).toHaveCount(0);
 });
 
@@ -72,9 +99,10 @@ test("direct gaming URL, language and video links", async ({ page }) => {
   await expect(page.locator(".clip")).toHaveCount(3);
   await expect(page.locator(".clip").first()).toHaveAttribute("href", /instagram/);
   await expect(page.locator(".clip").first()).toContainText("One night in Vice City");
-  await page.locator(".header .brand").click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.locator("#mobile a[href='/en/']").click();
   await expect(page).toHaveURL(/\/en\/?$/);
-  await expect(page.locator("main > .workstation")).toHaveCount(1);
+  await expect(page.locator("main h1")).toHaveText("UGC Creator Portfolio");
 });
 
 for (const [path, width] of [
@@ -84,7 +112,8 @@ for (const [path, width] of [
   test("GitHub portfolio links and project icons on " + path, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(path);
-    await expect(page.locator("main h2")).toHaveText(["DailyVlog", "TurboCut"]);
+    const projects = ["DailyVlog", "TurboCut", "TeacherEN", "TeacherFR"];
+    await expect(page.locator("main h2")).toHaveText(projects);
     await expect(page.locator("main .emblem, main .gallery, main .clip")).toHaveCount(0);
     const profile = "https://github.com/trydavidqix";
     await expect(page.getByRole("link", { name: /@trydavidqix/ })).toHaveAttribute("href", profile);
@@ -92,7 +121,7 @@ for (const [path, width] of [
       "href",
       profile,
     );
-    for (const name of ["DailyVlog", "TurboCut"]) {
+    for (const name of projects) {
       const card = page
         .getByRole("article")
         .filter({ has: page.getByRole("heading", { name, exact: true }) });
@@ -116,38 +145,140 @@ for (const [path, width] of [
   });
 }
 
-test("brief can be prepared, copied, reviewed and edited locally", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.setViewportSize({ width: 375, height: 760 });
+test("all social icons link to the creator’s profiles", async ({ page }) => {
+  const links = {
+    Instagram: "https://www.instagram.com/davidwilliamdot/",
+    YouTube: "https://www.youtube.com/@Davidwilliamdot",
+    TikTok: "https://www.tiktok.com/@davidwilliamdot",
+    Twitch: "https://www.twitch.tv/davidwilliamdot",
+    Kick: "https://kick.com/davidwilliamdot",
+    Facebook: "https://www.facebook.com/davidwilliamdot",
+    GitHub: "https://github.com/trydavidqix",
+  };
+  await page.route("**/live-status.json", (route) =>
+    route.fulfill({ json: { networks: [], updatedAt: Date.now() } }),
+  );
+  for (const prefix of ["/", "/en/"]) {
+    await page.goto(prefix);
+    for (const [network, url] of Object.entries(links)) {
+      const selector = 'a[data-network="' + network + '"]';
+      await expect(page.locator(selector)).toHaveCount(2);
+      for (const section of [".home-networks", "footer"]) {
+        await expect(page.locator(section).locator(selector)).toHaveAttribute("href", url);
+      }
+    }
+    await page.goto(prefix + "media-kit/");
+    await expect(page.locator(".contact-links a")).toHaveCount(1);
+    await expect(page.locator(".contact-links a")).toHaveAttribute("href", links.Instagram);
+    expect(
+      await page.locator(".stats a").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href"))),
+    ).toEqual([links.YouTube, links.TikTok, links.Facebook, links.Instagram]);
+  }
+});
+
+const submissionUrl = "https://formsubmit.co/ajax/" + contactFormId;
+
+test("proposal goes directly to the contact form service once in both languages", async ({ page }) => {
+  await page.clock.install();
+  for (const [prefix, width] of [
+    ["/", 320],
+    ["/en/", 1366],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    const submissions: Record<string, string>[] = [];
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("https://formsubmit.co/**", async (route) => {
+      const req = route.request();
+      expect(req.url()).toBe(submissionUrl);
+      expect(req.method()).toBe("POST");
+      submissions.push(req.postDataJSON());
+      await pending;
+      await route.fulfill({
+        json: { success: "true", message: "Thanks!" },
+        headers: { "Access-Control-Allow-Origin": "*" },
+      });
+    });
+    await page.goto(prefix + "contact/?type=2");
+    const form = page.locator("form");
+    expect(contactFormId).toMatch(/^[a-f0-9]{32}$/);
+    await expect(form).toHaveAttribute("action", "https://formsubmit.co/" + contactFormId);
+    await expect(form.locator("select")).toHaveValue("Unboxing");
+    await expect(form.locator('a[href^="mailto:"]')).toHaveCount(0);
+    await form.locator("[name=company]").fill("Café & Sol + TV");
+    await form.locator("[name=email]").fill("name+test@example.com");
+    const proposal = "Revisão 50% #1 & prazo?\nUTC+1 🎥 &cc=other@example.com";
+    await form.locator("[name=message]").fill(proposal);
+    await form.locator("button").click();
+    await expect(form.locator("button")).toBeDisabled();
+    await expect.poll(() => submissions.length).toBe(1);
+    await page.clock.fastForward(8500);
+    await expect(form.locator('[role="status"]')).toBeVisible();
+    await expect(form.locator("button")).toBeDisabled();
+    release();
+    await expect(page.locator(".receipt")).toBeVisible();
+    expect(submissions).toHaveLength(1);
+    const data = submissions[0];
+    expect(data._subject).toContain("Unboxing • Café & Sol + TV");
+    expect(data.message).toBe(proposal);
+    expect(data.email).toBe("name+test@example.com");
+    expect(data).not.toHaveProperty("_cc");
+    expect(data).not.toHaveProperty("Orçamento");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.locator(".receipt button").click();
+    await expect(form.locator("[name=company]")).toHaveValue("");
+    await page.unroute("https://formsubmit.co/**");
+  }
+});
+
+test("rejected, unconfirmed and offline proposals keep all fields for retry", async ({ page }) => {
+  const attempts: Record<string, string>[] = [];
+  await page.route("https://formsubmit.co/**", async (route) => {
+    attempts.push(route.request().postDataJSON());
+    if (attempts.length === 1) return route.abort();
+    const headers = { "Access-Control-Allow-Origin": "*" };
+    if (attempts.length === 2) return route.fulfill({ status: 503, headers, json: { success: true } });
+    if (attempts.length === 3) return route.fulfill({ headers, json: { success: "false" } });
+    if (attempts.length === 4)
+      return route.fulfill({ headers, json: { success: "true", message: "Activate your form" } });
+    await route.fulfill({ headers, json: { success: true } });
+  });
   await page.goto("/partnerships/");
   await page.locator(".offer-grid a").nth(2).click();
   await expect(page.locator("select")).toHaveValue("Unboxing");
   await page.locator("[name=company]").fill("Studio exemplo");
   await page.locator("[name=email]").fill("teste@example.com");
   await page.locator("[name=budget]").fill("500 €");
+  await page.locator("[name=message]").fill("  ");
+  const send = page.getByRole("button", { name: "Enviar proposta", exact: true });
+  await send.click();
+  expect(attempts).toHaveLength(0);
   await page.locator("[name=message]").fill("Teste local de proposta");
-  await page.locator("form button").click();
-  await expect(page.locator(".review pre")).toContainText("Studio exemplo");
-  await page.getByText("Copiar proposta").click();
-  await expect(page.getByText("Copiado")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("Unboxing");
-  await page.getByText("Editar proposta").click();
-  await expect(page.locator("[name=budget]")).toHaveValue("500 €");
-  await expect(page.locator("select")).toHaveValue("Unboxing");
+  for (let n = 1; n <= 4; n++) {
+    await send.click();
+    await expect.poll(() => attempts.length).toBe(n);
+    await expect(page.getByRole("alert").filter({ hasText: "confirmar o envio" })).toBeVisible();
+    await expect(page.locator(".receipt")).toHaveCount(0);
+    await expect(page.locator("[name=budget]")).toHaveValue("500 €");
+    await expect(page.locator("[name=message]")).toHaveValue("Teste local de proposta");
+    await expect(send).toBeEnabled();
+  }
+  await send.click();
+  await expect(page.locator(".receipt h2")).toContainText("Proposta enviada");
+  expect(attempts).toHaveLength(5);
+  expect(attempts[4]["Orçamento"]).toBe("500 €");
 });
 
-test("desktop hero, menus, automatic 3D and footer", async ({ browser }) => {
+test("desktop hero, menus, projects and footer", async ({ browser }) => {
   const page = await browser.newPage({
     viewport: { width: 1366, height: 768 },
     reducedMotion: "no-preference",
   });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  const track = page.locator("main > .workstation:first-child");
-  await expect(track.locator("h1")).toHaveText("David William.");
-  await expect(track.locator(".nitro-space canvas:not(.nitro-frames)")).toBeVisible({ timeout: 15000 });
-  await expect(track.locator("button")).toHaveCount(0);
-  await expect(track.locator(".nitro-space")).toHaveText("");
+  await expect(page.locator("main h1")).toHaveText("UGC Creator Portfólio");
   await page.locator("[aria-controls=lang]").click();
   await expect(page.locator("#lang")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -158,6 +289,8 @@ test("desktop hero, menus, automatic 3D and footer", async ({ browser }) => {
   await expect(page.locator("main article p")).toHaveText([
     "Grave em horizontal e vertical simultaneamente no iPhone. Uma única gravação, dois formatos sincronizados para YouTube, TikTok, Reels e Shorts.",
     "Transforme lives e gravações em vídeos verticais prontos para as redes sociais, com cortes automáticos, títulos e legendas animadas.",
+    /inglês americano por voz ou texto/,
+    /francês da Suíça/,
   ]);
   await expect(page.locator("footer .fine button")).toHaveCount(0);
   await page.locator('footer .fine a[href="#top"]').click();
@@ -165,15 +298,15 @@ test("desktop hero, menus, automatic 3D and footer", async ({ browser }) => {
   await page.close();
 });
 
-test("mobile menu is accessible at both ends of the home animation", async ({ browser }) => {
+test("mobile menu is accessible at both ends of the projects page", async ({ browser }) => {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,
     reducedMotion: "no-preference",
   });
-  await page.goto("/");
-  await expect(page.locator(".nitro-live")).toBeVisible();
+  await page.goto("/projects/");
+  await expect(page.getByRole("heading", { name: "TeacherFR" })).toBeVisible();
   await page.locator(".menu-button").tap();
   await expect(page.locator("#mobile")).toBeVisible();
   await page.locator(".menu-button").tap();
@@ -190,5 +323,5 @@ test("media kit has a clean print layout", async ({ page }) => {
   await page.emulateMedia({ media: "print" });
   await expect(page.locator("header")).toBeHidden();
   await expect(page.locator(".stats strong")).toHaveCount(4);
-  await expect(page.locator(".handle")).toBeVisible();
+  await expect(page.locator(".contact-links")).toBeVisible();
 });

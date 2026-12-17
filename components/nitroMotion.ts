@@ -50,7 +50,7 @@ function studio() {
 type Laptop = ReturnType<typeof makeNitro>;
 
 // Every pose depends only on the page position. No cumulative rotation or autoplay.
-export function pose(model: Laptop, t: number, x: number, y: number, wide: number) {
+function pose(model: Laptop, t: number, x: number, y: number, wide: number) {
   const {
     root,
     lid,
@@ -189,22 +189,13 @@ function notebook(camera: PerspectiveCamera) {
   };
 }
 
-export function mountNitro(
-  node: HTMLElement,
-  createModel: (
-    camera: PerspectiveCamera,
-    node: HTMLElement,
-  ) => ReturnType<typeof notebook> & {
-    render?: (renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera) => void;
-    dispose?: () => void;
-  } = notebook,
-) {
+export function mountNitro(node: HTMLElement) {
   const renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
   const canvas = renderer.domElement;
   const scene = new Scene();
   const camera = new PerspectiveCamera(26, 1, 1, 280);
   camera.position.z = 124;
-  const model = createModel(camera, node);
+  const model = notebook(camera);
   scene.add(model.root, new HemisphereLight(0xffffff, 0x888888, 0.68));
   scene.environment = studio();
   scene.environmentIntensity = 1.04;
@@ -234,11 +225,9 @@ export function mountNitro(
         renderer.setSize(w, h, false);
       }
       model.update(t, x, y, w, h);
-      if (model.render) model.render(renderer, scene, camera);
-      else renderer.render(scene, camera);
+      renderer.render(scene, camera);
     },
     dispose() {
-      model.dispose?.();
       const materials = new Set<Material>();
       scene.traverse((object) => {
         if (object instanceof Mesh) {

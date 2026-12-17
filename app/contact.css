@@ -1,0 +1,112 @@
+.contact-links {
+  margin-top: 22px;
+}
+.contact-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 9px;
+  font-size: clamp(14px, 1.15vw, 18px);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  overflow-wrap: anywhere;
+}
+.contact-links svg {
+  width: 18px;
+  height: 18px;
+}
+.contact-links a:hover {
+  color: var(--accent);
+}
+.brief {
+  padding: clamp(20px, 3.4vw, 60px);
+  background: var(--sand);
+  min-width: 0;
+}
+.brief form {
+  display: grid;
+  gap: 24px;
+}
+label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  padding: 10px 0;
+  line-height: 1.4;
+  font-size: 16px;
+  font-weight: 400;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  outline-offset: 3px;
+}
+textarea {
+  resize: vertical;
+}
+.select-wrap {
+  position: relative;
+  min-width: 0;
+}
+select {
+  appearance: none;
+  padding-right: 25px;
+  text-overflow: ellipsis;
+}
+.select-wrap svg {
+  pointer-events: none;
+  position: absolute;
+  right: 4px;
+  top: calc(50% - 8px);
+}
+.brief .btn {
+  justify-self: start;
+}
+.brief small {
+  color: var(--muted);
+  line-height: 1.4;
+}
+.brief .btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.brief [role="alert"] {
+  grid-column: 1/-1;
+  border-left: 2px solid currentColor;
+  padding-left: 12px;
+  color: #842d2c;
+  font-size: 15px;
+}
+.receipt {
+  display: grid;
+  justify-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.receipt h2 {
+  font-size: clamp(26px, 3.6vw, 58px);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 620px) and (max-width: 849px), (min-width: 1100px) {
+  .brief form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .brief form > :is(label:has(textarea), button, small) {
+    grid-column: span 2;
+  }
+}

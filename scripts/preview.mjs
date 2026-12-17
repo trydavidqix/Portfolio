@@ -12,9 +12,19 @@ const destination = join(directory, "live-status.json");
 const temporary = destination + "." + process.pid + ".tmp";
 
 if (!monitorOnly) {
+  // serve-handler opens a stream before ETag validation and leaks it on 304 responses.
   const command = dev
     ? ["node_modules/next/dist/bin/next", "dev"]
-    : ["node_modules/serve/build/main.js", "out", "-l", "tcp://127.0.0.1:4173", "--no-clipboard"];
+    : [
+        "node_modules/serve/build/main.js",
+        "out",
+        "-l",
+        "tcp://127.0.0.1:4173",
+        "--no-clipboard",
+        "--no-port-switching",
+        "--no-request-logging",
+        "--no-etag",
+      ];
   const server = spawn(process.execPath, [...command, ...args], { stdio: "inherit" });
   server.once("exit", (code) => process.exit(code ?? 0));
   process.once("exit", () => {

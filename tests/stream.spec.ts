@@ -56,7 +56,7 @@ test("the rail changes in place, links only to approved channels and resets on s
   for (const network of ["YouTube", "TikTok", "Twitch", "Kick"] as const) {
     const link = rail.getByRole("link", { name: network + " · Ao vivo" });
     await expect(link).toHaveAttribute("href", broadcasts[network]!);
-    await expect(link).toHaveCSS("color", "rgb(255, 104, 110)");
+    await expect(link).toHaveCSS("color", "rgb(180, 37, 53)");
   }
   await expect(rail.locator('[data-network="GitHub"]')).not.toHaveAttribute("data-live");
   expect(await rail.boundingBox()).toEqual(bounds);

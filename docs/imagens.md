@@ -1,8 +1,24 @@
-# Imagens ilustrativas do Creator Universe
+# Imagens do portfólio
 
-Criei as imagens com a ferramenta integrada de geração de imagens do Codex. A pessoa da capa é fictícia. As imagens dos vídeos são capas ilustrativas e os links levam às publicações nos canais do criador. As instruções originais estão abaixo em inglês.
+## Fotos pessoais
 
-Os arquivos finais estão em [public/images](../public/images/). Os conjuntos foram separados em quatro imagens e convertidos para WebP com FFmpeg.
+David forneceu as cinco fotos pessoais usadas na capa e nas páginas em português e inglês. As cópias em [public/images](../public/images/) estão em WebP com orientação corrigida e sem metadados EXIF, IPTC e XMP. Os originais ficam fora do projeto.
+
+| Arquivo | Uso |
+| --- | --- |
+| [david-capa.webp](../public/images/david-capa.webp) | Retrato ao ar livre na abertura da galeria |
+| [david-espelho.webp](../public/images/david-espelho.webp) | Retrato de camiseta branca na bio |
+| [david-trilha.webp](../public/images/david-trilha.webp) | Foto na trilha no fim da galeria |
+| [david-treino.webp](../public/images/david-treino.webp) | Foto na academia na composição da bio |
+| [david-perfil.webp](../public/images/david-perfil.webp) | Retrato em preto e branco na página Sobre |
+
+A [galeria](../components/CoverGallery.tsx) define o ponto de foco de cada imagem. Os estilos da [apresentação](../components/Home.module.css) e da [página Sobre](../app/content.css) controlam o enquadramento dessas duas seções.
+
+A imagem do estúdio e as capas dos vídeos continuam ilustrativas. Os links dos vídeos levam às publicações nos canais do criador.
+
+## Acervo anterior
+
+As artes de versões antigas ficam no [acervo](./acervo/), fora da publicação. O [ícone original do DailyVlog](./acervo/dailyvlog.png) também está preservado ali. A página de projetos usa a [versão WebP de 512 px](../public/images/dailyvlog-camera.webp).
 
 ## Capa monocromática
 
@@ -10,13 +26,13 @@ Criei o retrato e o cenário com a ferramenta integrada de geração de imagens 
 
 ### Retrato
 
-[Retrato com transparência](../public/images/david.webp) e [versão para celular](../public/images/david-sm.webp)
+[Retrato com transparência](./acervo/david.webp) e [versão para celular](./acervo/david-sm.webp)
 
 Use the reference image as visual source for the person ONLY. Create a single high quality photorealistic BLACK AND WHITE studio portrait cutout with a genuinely transparent background. Recreate the young adult man from the big upper left website hero in precisely the same confident pose, chin high and direct gaze, torso turned three quarters toward the viewer's LEFT with his right side of the picture shoulder in foreground, head leaning slightly back and to viewer's left, looking down at the camera from a subtle low angle. He is a handsome Portuguese/Brazilian man of 26 with short dark very curly textured hair, trimmed full dark beard and moustache, strong eyebrows and cheekbones. Wearing a thick BLACK pullover hoodie with hood down, premium layered folds, black drawstrings, a small authentic embroidered stylized italic white "DW" monogram on his left chest (right in photo), like the example. Reclining back against a premium black leather gaming chair behind his right shoulder, a smaller white embroidered "DW" on its headrest. Frame as a cohesive single person-and-chair cutout from waist up, square 1:1, confident, believable head and body proportions. Full head with all hair visible near the very top of the composition, center the face slightly left of middle. Show shoulders and generous amount of chest, crop arms below the elbows at bottom. Dramatic silver specular highlights on his curls, bright neutral white rim light along hair, ear, edge of hoodie and chair. Beautiful contrast with black fabric, rich range of grays, realistic skin texture, sharp eyes, Hollywood lighting and soft key light falling across face. Strictly monochrome grayscale, no colored lighting. Photo cutout of man and chair only, not a website. NO backdrop, NO scene, NO arcs, NO ring, NO floating cards, NO captions, NO other graphics or text or UI of any kind. Transparency outside the silhouette.
 
 ### Cenário
 
-[Cenário](../public/images/universe.webp) e [versão para celular](../public/images/universe-sm.webp)
+[Cenário](./acervo/universe.webp) e [versão para celular](./acervo/universe-sm.webp)
 
 Use the reference image as loose context for a dark design environment. Create JUST the clean black and silver 3D environmental background for the top left scene. Render one continuous cinematic image, wide 16:9 horizontal landscape 2048x1152. NO website UI. Remove ALL text, people, floating UI elements and content, to reveal ONLY the empty architecture behind. A meticulously designed ultra premium futuristic space environment in pure monochrome. Vast void of deep true black with a hint of fine dust and studio haze. At center RIGHT (center 68% across and 49% down the image), an epic upright huge circular portal of layered precision engineered concentric dark graphite metallic bands, satin brushed gunmetal, thin glossy beveled polished steel edges here and there catching very bright white light in short streaks. Partly cropped by the upper and right edges of the image. Diagonal low angle perspective. Keep the rings very restrained and DARK, varying metallic textures, only a couple of silver highlights and isolated subtle soft light blooms. Interior of the ring filled with dark, softly luminous gray fog behind where the subject will be. Have a few tiny white particles. Left 37% must stay ALL deep velvety black empty negative space. At extreme bottom left edge and bottom right edge include only some detailed sharp faceted black moon rock ridges with elegant glints on their edges, receding into deep shadow. Keep bottom center very dark and uncluttered for a separate foreground stage. High fidelity, premium dramatic low key lighting, deep blacks. Absolutely grayscale with NO BLUE at all. No neon. NO horizontal stage, no podium, no people, no person, no lettering or graphics of any type, no HUDs, no interface elements, no logo. Only the single full bleed 3D wallpaper.
 
@@ -28,7 +44,7 @@ Ultrawide panoramic black and white moody cinematic photograph of a premium mode
 
 ## Capa do primeiro MVP, fora da composição atual
 
-[Versão desktop](../public/images/hero.webp) e [versão leve](../public/images/hero-mobile.webp)
+[Versão desktop](./acervo/hero.webp) e [versão leve](./acervo/hero-mobile.webp)
 
 Create a single breathtaking photoreal high-end cinematic key art photograph, a 3:2 LANDSCAPE 1536x1024 shot for a digital creator's portfolio. Edge to edge image only. A very handsome 26 year old Portuguese/Brazilian male digital tech creator with short very textured dark brown wavy hair, tapered sides, a neat short dark trimmed beard, strong brows, clear eyes, handsome angular cheekbones, wearing a premium oversized matte BLACK techwear hoodie with hood DOWN and a subtle heavy black shell jacket. Casual, cool, quiet confidence. Seen chest up with shoulders, arms down out of frame. Center his face EXACTLY at x=53% of the image. Top of hair is around 10% down, bottom of chin around 58% down. His torso is angled slightly to viewer's RIGHT and his face is a three-quarter view turned a little to viewer's RIGHT, his gaze looking out just to the right past the camera slightly upward with quiet confidence, relaxed lips. Intense, sculptural, stylish music artist press photo. Realistic, photographic skin with pores, soft neutral warm white light on right half of his face, dramatic deep shadows on left with fine luminous saturated electric blue rim light outlining his left jaw, ear, hair curls, folds of hoodie and both shoulders. His silhouette is clearly cut against the brilliant blue glow of the curved horizon of PLANET EARTH in outer space BEHIND him. A thin intensely glowing cobalt blue atmospheric rim curves up from the left lower edge behind him at shoulder level, with majestic layer of cloud detail in blue among dark shadows underneath, tiny scattered city lights on night side. Upper half of background is inky near-black negative space with tiny scattered pinprick stars, sparse and beautiful. Deep black edges, soft blue atmospheric haze behind him. Restrained palette of true ink black, deep muted marine blue, vivid sapphire/cobalt electric blue, and natural skin tone. Clean sharp shot on an 85mm portrait lens, detailed hair strands, cinematic low key lighting, deep contrast, epic scale, subtle film grain. No glasses, no earphones, no text, no graphics, no logo, no UI elements, no watermark, no astronauts, no planets other than the single curved blue Earth horizon.
 

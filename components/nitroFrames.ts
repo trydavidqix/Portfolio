@@ -1,16 +1,15 @@
 // Rendered from the same camera path as the WebGL scene. Keep one sheet and its
-// two immediate neighbours decoded. A rotated phone switches to the matching take.
-export function mountNitroFrames(host: HTMLElement, request: () => void, fail: () => void, prefix = "nitro") {
+// two immediate neighbours decoded.
+export function mountNitroFrames(host: HTMLElement, request: () => void, fail: () => void) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas unavailable");
   canvas.className = "nitro-frames";
   host.append(canvas);
   const pages = new Map<number, HTMLImageElement>();
-  const count = prefix === "desk" ? 27 : 9;
+  const count = 9;
   let active = -1,
-    last = -1,
-    variant = "";
+    last = -1;
   function load(n: number) {
     if (n < 0 || n >= count || pages.has(n)) return;
     const image = new Image();
@@ -23,16 +22,10 @@ export function mountNitroFrames(host: HTMLElement, request: () => void, fail: (
       if (active === n) fail();
       else pages.delete(n);
     };
-    image.src = "/images/" + variant + "-seq-" + n + ".webp";
+    image.src = "/images/nitro-seq-" + n + ".webp";
   }
   return {
     render(progress: number) {
-      const size = prefix === "desk" && host.clientWidth < host.clientHeight ? "desk-phone" : prefix;
-      if (size !== variant) {
-        pages.clear();
-        active = last = -1;
-        variant = size;
-      }
       const frame = Math.round(progress * (count * 9 - 1));
       if (frame === last) return true;
       const sheet = Math.floor(frame / 9);

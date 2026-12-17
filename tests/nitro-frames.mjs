@@ -3,21 +3,20 @@ import { chromium } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 
 const url = (process.env.PREVIEW_URL || "http://127.0.0.1:4173").replace(/\/$/, "");
-const desk = process.argv.includes("--desk");
 const browser = await chromium.launch();
 const render = async (name, width, height) => {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
-  const count = desk ? 27 : 9,
+  const count = 9,
     total = count * 9 - 1;
-  await page.goto(url + (desk ? "/" : "/setup/"));
+  await page.goto(url + "/setup/");
   await page.waitForSelector(".nitro-live canvas:not(.nitro-frames)");
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({
     content: [
       "html,body,#main,.nitro,.nitro-pin {background:transparent!important}",
       ".header,.home-networks,.nitro-tools,.nitro-heading,.nitro-pin:before,.nitro-pin:after {visibility:hidden!important}",
-      ".nitro-space {inset:0!important;mask-image:none!important}",
-      "#nitro {height:" + (height + (desk ? 200 : 100) * total) + "px!important}",
+      ".nitro-space {position:absolute!important;inset:0!important;margin:0!important}",
+      "#nitro {height:" + (height + 100 * total) + "px!important}",
     ].join("\n"),
   });
   await page.waitForFunction(
@@ -36,13 +35,14 @@ const render = async (name, width, height) => {
         "png",
         "-i",
         "pipe:0",
-        ...(frames.length > 1 ? ["-vf", "tile=3x3"] : []),
+        "-vf",
+        "tile=3x3",
         "-frames:v",
         "1",
         "-c:v",
         "libwebp",
         "-quality",
-        frames.length > 1 ? (desk ? "80" : "84") : "94",
+        "84",
         "public/images/" + file + ".webp",
       ],
       { input: Buffer.concat(frames), windowsHide: true },
@@ -60,7 +60,6 @@ const render = async (name, width, height) => {
         { timeout: 7500 },
       );
       const png = await page.screenshot({ omitBackground: true });
-      if (!frame && desk) encode([png], name);
       frames.push(png);
     }
     encode(frames, name + "-seq-" + n);
@@ -69,10 +68,7 @@ const render = async (name, width, height) => {
   await page.close();
 };
 try {
-  if (desk) {
-    if (!process.argv.includes("--wide")) await render("desk-phone", 432, 900);
-    if (!process.argv.includes("--phone")) await render("desk", 960, 600);
-  } else await render("nitro", 720, 720);
+  await render("nitro", 720, 720);
 } finally {
   await browser.close();
 }

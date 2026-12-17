@@ -1,28 +1,20 @@
-# David William • Creator Universe
+# David William • Portfólio de criação e desenvolvimento
 
-Portfólio mobile first em português e inglês com Next.js, TypeScript, CSS e Three.js. As 12 páginas têm versões em português na raiz e em inglês sob `/en/`. A publicação é estática e inclui fontes e imagens locais.
+Portfólio mobile first em português e inglês com Next.js, TypeScript, CSS e Three.js. As 11 páginas têm versões em português na raiz e em inglês sob `/en/`. A publicação é estática e inclui fontes e imagens locais.
 
-## Experiência 3D
+## Capa e navegação
 
-A [página inicial](http://127.0.0.1:4173/) abre em tela cheia, com a mesa montada. Ao rolar, a [câmera](components/workstation.ts) se aproxima de cada equipamento antes de separar as peças. A [sequência](components/deskTour.ts) passa por microfone, teclado, mouse, controle, PS5, tela secundária, luz circular, webcam, monitor curvo, notebook e mesa. Na metade da rolagem, a câmera recua para mostrar o conjunto desmontado. Ao continuar descendo, a sequência se inverte e a mesa fica totalmente montada no fim da página. O menu permanece fixo e se contrai durante as aproximações. Os ícones de Instagram, YouTube, TikTok, Facebook e GitHub ficam fixos à direita.
+A [página inicial](http://127.0.0.1:4173/) reúne a capa fotográfica, a bio e os links para parcerias e Media Kit. Use as setas ou deslize as fotos na horizontal para alternar entre dois retratos e uma foto do setup. O retrato leva à biografia e a foto do setup abre o Nitro em 3D. Os retratos são fotos pessoais de David, otimizadas em WebP.
 
-A desmontagem ocupa nove alturas de tela e a montagem, outras nove. A câmera e as peças seguem o mesmo progresso, com suavização dos saltos da roda do mouse. O [modelo](components/deskParts.ts) calcula os deslocamentos relativos à posição de repouso de cada peça. O [estúdio](components/deskStudio.ts) desenha o plano de fundo desfocado e depois os componentes em foco. O monitor curvo exibe a [capa original do canal de David William](https://www.youtube.com/@Davidwilliamdot), com a mesma arte no celular e no computador. A [imagem local](public/images/capa-youtube.jpg) acompanha a tela durante a desmontagem e a remontagem.
+A [estrutura da capa](components/Home.tsx) é renderizada na geração do site. A [galeria](components/CoverGallery.tsx) controla os gestos e as setas. O layout segue a [referência Beige Neutral do Canva](https://www.canva.com/templates/EAFKq42GVc0-beige-neutral-ugc-creator-portfolio-presentation/). Os [estilos da capa](components/Home.module.css) adaptam as fotos e os títulos para cada largura. Os [estilos de base](app/style.css) definem a paleta e as fontes locais Italiana, Barlow Semi Condensed e Geist.
 
-A composição segue a foto enviada por David, com o monitor curvo sobre duas telas menores, a webcam e a luz circular ao centro. O PS5 à direita, o microfone em um braço à esquerda e a posição dos acessórios fora da foto são escolhas de composição. Os modelos são ilustrativos. As duas telas menores mostram ilustrações criadas para o site, sem reproduzir janelas e dados pessoais.
+A assinatura na capa, no Sobre e no Media Kit usa [Autography](https://www.dafont.com/pt/autography.font). Para publicação, coloque o arquivo com licença para web em `public/fonts/autography.woff2` antes da build. O projeto também aceita o formato `.otf` para prévia local. Os arquivos ficam fora do Git. Sem esses arquivos, a assinatura usa Mrs Saint Delafield (OFL). A versão gratuita da Autography é só para uso pessoal e não deve entrar no pacote de publicação.
 
-As referências de forma são a [Secretlab MAGNUS Evo](https://secretlab.eu/products/magnus-evo?sku=3MAGE-B15F), o [monitor LG 32MR50C-B](https://www.worten.pt/produtos/monitor-curvo-lg-32mr50c-b-31-5-100-hz-full-hd-7926693) e o [PS5 com DualSense](https://www.playstation.com/en-us/support/hardware/ps5/). Os códigos dos três anúncios do AliExpress aparecem em listagens de um [teclado AJAZZ](https://www.pricearchive.org/aliexpress.com/item/1005007135778855), uma [webcam UGREEN](https://descontinho.app/ali/webcam-ugreen-4k-fhd-1080p-8mp-para-pc-com-foco-automatico-pdaf-dois-microfones-1005009234854371) e um [microfone FIFINE](https://multicomercioamd.com/collections/accesorios-play-station-5/products/fifine-microfono-dinamico-usb-xlr-con-boton-de-silencio-tactil-conector-de-auriculares-controles-de-e-s-para-pc-mezclador-de-ps5-4-amplificador-de-microfono-para-juegos-am8-4). As variantes compradas não foram confirmadas.
-
-Para atualizar a imagem inicial e os quadros para navegadores sem WebGL 2, rode `node tests/nitro-frames.mjs --desk` com a prévia em execução, Playwright e FFmpeg instalados. São 243 quadros em cada orientação, distribuídos em 27 arquivos WebP por orientação. O navegador carrega sob demanda apenas a parte da sequência em uso e os trechos vizinhos. Refaça a build depois de gerar as imagens. O comando `node tests/nitro-preview.mjs --desk` salva o vídeo e as capturas na pasta `entrega`. Para usar outro endereço local, defina `PREVIEW_URL` antes de executar os scripts.
-
-A cena responde à rolagem natural do navegador.
-
-A [folha de estilos da experiência](app/universe.css) aplica a paleta preta, grafite, cinza e branca. O azul destaca ações de contato.
-
-### Nitro em 3D
+## Nitro em 3D
 
 Abra [Meu setup](http://127.0.0.1:4173/setup/) para ver apenas o Nitro. A rolagem abre a tela e separa as peças. Ao subir, a sequência se inverte. O botão no canto inferior esquerdo também avança por etapas.
 
-A animação 3D da página inicial e de Meu setup acompanha a rolagem automaticamente. A preferência de redução de movimento do sistema desativa a inclinação pelo mouse e reduz a suavização da câmera.
+A animação do notebook acompanha a rolagem automaticamente. A preferência de redução de movimento do sistema desativa a inclinação pelo mouse e reduz a suavização da câmera.
 
 Quando o navegador não consegue renderizar com WebGL 2, a [versão em quadros](components/nitroFrames.ts) segue a mesma rolagem, sem a inclinação pelo mouse. Os 81 quadros são gerados a partir da cena com `node tests/nitro-frames.mjs` e agrupados em nove imagens em `public/images/nitro-seq-*.webp`. Para regenerá-los, use a prévia com WebGL 2, Playwright e FFmpeg e gere o site novamente.
 
@@ -49,20 +41,31 @@ O navegador lê `/live-status.json` a cada cinco segundos enquanto a página est
 ## Conteúdo
 
 - [Dados, redes, links e métricas](components/data.ts) reúne os textos compartilhados e as publicações. Os canais de vídeo pertencem à marca Davidwilliamdot no Metricool. O perfil do GitHub é [@trydavidqix](https://github.com/trydavidqix).
-- [Projetos em destaque](components/GitHubProjects.tsx) apresenta [DailyVlog](https://github.com/trydavidqix/DailyVlog) e [TurboCut](https://github.com/trydavidqix/TurboCut), com o [ícone do DailyVlog fornecido por David](public/images/dailyvlog.png) e o ícone do TurboCut. Consulte os [créditos](public/project-credits.txt).
-- [Página inicial](components/Showcase.tsx), [páginas internas](components/Detail.tsx) e [formulário e filtros](components/Widgets.tsx) têm os textos das duas línguas. A biografia, descrições de trabalho e equipamentos são rascunhos editoriais para o MVP.
-- [Imagens e prompts](docs/imagens.md) documenta as imagens ilustrativas, incluindo o retrato fictício e as capas dos vídeos. Os arquivos ficam em [public/images](public/images).
-- [Animações](components/Atmosphere.tsx) seguem a preferência de movimento do sistema. O [monograma 3D](components/model.ts) só é carregado ao entrar na tela. Há uma alternativa em SVG.
+- [Projetos em destaque](components/GitHubProjects.tsx) apresenta [DailyVlog](https://github.com/trydavidqix/DailyVlog), [TurboCut](https://github.com/trydavidqix/TurboCut), [TeacherEN](https://github.com/trydavidqix/TeacherEN) e [TeacherFR](https://github.com/trydavidqix/TeacherFR). A página usa o [ícone do DailyVlog fornecido por David](public/images/dailyvlog-camera.webp) e o ícone do TurboCut. Os símbolos EN e FR são ilustrações criadas para o portfólio. Consulte os [créditos](public/project-credits.txt).
+- [Página inicial](components/Home.tsx), [páginas internas](components/Detail.tsx) e [formulário de contato](components/Widgets.tsx) têm os textos das duas línguas. A biografia, descrições de trabalho e equipamentos são rascunhos editoriais para o MVP.
+- [Imagens e prompts](docs/imagens.md) descreve as fotos pessoais, as capas ilustrativas dos vídeos e o acervo de versões anteriores. As imagens do site ficam em [public/images](public/images). O [acervo](docs/acervo) mantém os originais e as artes antigas fora do pacote de publicação.
 - [Estilos de base](app/style.css) e [estilos do conteúdo](app/content.css) incluem a adaptação a diferentes larguras e a impressão do media kit.
 
 ## O que funciona nesta versão
 
-As áreas AI Lab, Tech Lab, Gaming Arena e Real Life têm páginas próprias. As galerias das páginas internas reúnem as publicações de cada tema e abrem os vídeos nas plataformas originais. A área de IA inclui prompts para copiar.
+As páginas de AI Lab, Tech Lab, Gaming Arena e Real Life continuam acessíveis por URL direta e ficam fora do menu. As galerias das páginas internas reúnem as publicações de cada tema e abrem os vídeos nas plataformas originais.
 
-O media kit usa uma consulta pontual ao Metricool, de 15 de novembro a 14 de dezembro de 2026 no fuso de Lisboa. Os totais somam as visualizações diárias disponíveis por rede, sem contar valores ausentes. No YouTube, usei YTEV02. No TikTok, TKEV02. No Facebook, FBEV49. No Instagram, IGEV05, que também inclui visualizações de perfil. Essas métricas têm definições distintas e não representam pessoas únicas. Para atualizar, altere os valores em `views` e o período em `Kit`. O botão de PDF abre a impressão do navegador.
+O [Media Kit](components/ChannelViews.tsx) usa o [relatório público de visualizações](https://raw.githubusercontent.com/trydavidqix/Portfolio/channel-data/channel-views.json). A página consulta os dados ao abrir, ao voltar à aba e a cada minuto enquanto estiver visível. O GitHub pode manter a versão anterior em cache por alguns minutos. Se houver falha, a página preserva a última leitura válida do navegador ou mostra a [cópia incluída na exportação](public/channel-views.json). A data exibida acompanha a leitura. Uma janela móvel pode diminuir quando um dia sai da contagem.
 
-As oito opções de parceria levam ao formulário comercial. A proposta é preparada no navegador para revisão e cópia. O visitante abre o perfil do Instagram e envia a mensagem pessoalmente. Os campos não são gravados no servidor. A versão atual não tem autenticação, painel administrativo, CRM, comparador de ferramentas nem sincronização automática.
+### Sincronização do Media Kit
+
+O [GitHub Actions](https://github.com/trydavidqix/Portfolio/actions/workflows/metricool.yml) executa a [integração](.github/workflows/metricool.yml) às 03h17, 09h17, 15h17 e 21h17 UTC, sujeito à fila do GitHub. O [Metricool sincroniza as redes durante a madrugada](https://help.metricool.com/what-to-do-if-your-social-media-data-isnt-updating-in-metricool-4i4p5). As consultas usam o [MCP do plano gratuito](https://help.metricool.com/mcp-limits-and-plan-requirements-h72jg) com acesso de leitura e os 30 dias encerrados ontem em Lisboa. A rotina independe do PC e do Buffer.
+
+O cálculo usa os campos YTEV02, TKEV02, FBEV49 e IGEV05 da marca Davidwilliamdot. A [validação](scripts/metricool-read.mjs) exige as 30 datas distintas e valores de cada canal. Soma os dias disponíveis de cada série, ignorando os nulos do Metricool. Qualquer falha mantém o relatório anterior. Só a data e os quatro totais são gravados em `channel-views.json` na raiz da branch `channel-data` e só quando mudam. Não é preciso gerar outro ZIP a cada leitura. Para hospedar a exportação em outro domínio, permita conexões HTTPS a `raw.githubusercontent.com` na política de segurança do site.
+
+O acesso inicial e a chave de cifragem ficam em um segredo do GitHub Actions. A cada rotação o runner salva somente a renovação cifrada com AES-256-GCM em cache. Se a autorização for revogada ou o cache se perder e a renovação falhar, execute `node scripts/connect-metricool.mjs` com GitHub CLI autenticado no repositório, abra o endereço local indicado e autorize a leitura. Isso substitui a autorização e dispara uma nova consulta. Não copie tokens para o projeto. Para testar com dados fictícios, execute `node --test tests/metricool-check.mjs`. O comando opcional `npm run views -- AAAA-MM-DD YouTube TikTok Facebook Instagram` só atualiza a cópia local de reserva com totais inteiros já conferidos.
+
+## Contato
+
+As oito opções de parceria e o link para outras ideias levam ao formulário comercial. A troca de idioma mantém o formato escolhido por meio de um índice numérico na URL. O botão Enviar proposta faz um [POST assíncrono para o FormSubmit](https://formsubmit.co/ajax-documentation) sem abrir o aplicativo de e-mail. O destino usa o [identificador público de formulário](https://formsubmit.co/documentation) `contactFormId` em [components/data.ts](components/data.ts). O campo `email` contém o endereço de resposta do visitante. O serviço externo recebe os campos preenchidos. A página só mostra sucesso após confirmação positiva e preserva os campos se a confirmação falhar. Não há reenvio automático.
+
+A ativação foi feita para a prévia em `http://127.0.0.1:4173/`. Ao publicar em outro domínio ou alterar o destinatário, envie uma proposta de teste pelo novo endereço, confirme a [ativação do FormSubmit](https://formsubmit.co/help) se solicitada e confira o recebimento, inclusive no spam. Os testes automatizados simulam as respostas e não enviam mensagens reais.
 
 ## Verificação
 
-Execute `npm run check` para validar os tipos. Para os testes de interface, instale o Chromium com `npx playwright install chromium` se necessário. Depois da build, rode `npm test`. Os testes verificam as 24 rotas, a navegação, o idioma, o ciclo da mesa em 3D, o formulário, o modo de impressão, o monograma e a preferência de movimento.
+Execute `npm run check` para validar os tipos. Para os testes de interface, instale o Chromium com `npx playwright install chromium` se necessário. Depois da build, rode `npm test`. Os testes verificam as 22 rotas, acessibilidade com axe-core, a navegação, o idioma, os quatro projetos, a animação do Nitro, o formulário, o modo de impressão, a galeria de fotos e a preferência de movimento.

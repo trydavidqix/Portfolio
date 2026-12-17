@@ -1,6 +1,7 @@
 import { Navigation } from "../../components/Navigation";
 import { StreamStatus } from "../../components/StreamStatus";
-import { Footer, Home } from "../../components/Showcase";
+import { Footer } from "../../components/Showcase";
+import { Home } from "../../components/Home";
 import { Detail } from "../../components/Detail";
 import { t } from "../../components/data";
 import { resolveRoute, type RouteProps } from "../routes";
@@ -14,7 +15,7 @@ export default async function Portfolio(props: RouteProps) {
       </a>
       <Navigation lang={lang} page={page} />
       <main id="main">{page === "" ? <Home lang={lang} /> : <Detail lang={lang} page={page} />}</main>
-      {page !== "" && <Footer lang={lang} />}
+      <Footer lang={lang} page={page} />
     </StreamStatus>
   );
 }

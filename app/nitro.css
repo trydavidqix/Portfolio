@@ -2,15 +2,12 @@
 .nitro {
   --travel: 0;
   position: relative;
-  scroll-margin-top: -26px;
   background: #000;
   isolation: isolate;
 }
 .nitro-page {
-  margin-top: calc(-1 * (var(--header) + var(--bar-top)));
-}
-body:has(.nitro-page) {
-  background: #000;
+  margin-top: calc(-1 * var(--header));
+  color: #fff;
 }
 .nitro-active {
   height: 390svh;
@@ -30,7 +27,11 @@ body:has(.nitro-page) {
   position: sticky;
   top: 0;
   height: 100svh;
-  min-height: 305px;
+  min-height: 280px;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  padding-block: calc(var(--header) + clamp(8px, 2.4svh, 36px)) max(3svh, env(safe-area-inset-bottom));
+  row-gap: clamp(6px, 1svh, 16px);
   isolation: isolate;
   overflow: clip;
   background: radial-gradient(ellipse 75% 40% at 50% 49%, #3b3b3b 0%, #171717 48%, transparent 100%), #000;
@@ -57,8 +58,9 @@ body:has(.nitro-page) {
   background: radial-gradient(ellipse, #000 14%, transparent 66%);
 }
 .nitro-space {
-  position: absolute;
-  inset: 20% 0 15%;
+  position: relative;
+  grid-row: 2;
+  margin-bottom: 12px;
   pointer-events: none;
 }
 .nitro-space canvas,
@@ -80,27 +82,23 @@ body:has(.nitro-page) {
 }
 .nitro-heading,
 .nitro-tools {
-  position: absolute;
-  left: 0;
-  right: 0;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 .nitro-heading {
-  top: 6%;
+  grid-row: 1;
   pointer-events: none;
   opacity: clamp(0, 3.5 - var(--travel) * 9, 1);
 }
-.nitro-page .nitro-heading {
-  top: calc(6svh + (1 - min(1, var(--travel) * 5)) * (var(--header) + var(--bar-top)));
-}
-.nitro-heading :is(h1, h2) {
-  font-size: clamp(32px, 4vw, 65px);
+.nitro-heading h1 {
+  font-size: clamp(26px, min(7.5svh, max(40px, 6vw)), 86px);
   letter-spacing: -0.052em;
 }
 .nitro-tools {
-  bottom: max(4%, env(safe-area-inset-bottom));
+  grid-row: 3;
+  gap: 12px;
 }
 .nitro-scroll,
 .nitro-scroll span,
@@ -158,9 +156,6 @@ body:has(.nitro-page) {
   }
 }
 @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
-  .nitro-space {
-    inset: 9% 1.5% 13%;
-  }
   .nitro-pin {
     background: radial-gradient(ellipse 62% 55% at 50% 48%, #383838 0%, #161616 48%, transparent 95%), #000;
   }
@@ -169,25 +164,13 @@ body:has(.nitro-page) {
   }
 }
 @media (max-aspect-ratio: 3/4) {
-  .nitro-space {
-    inset: 14% 0 15%;
-  }
   .nitro-pin:after {
     bottom: calc(26% - 8% * var(--travel));
     background: radial-gradient(ellipse, #000e 4%, transparent 68%);
   }
 }
 @media (max-height: 520px) {
-  .nitro-heading :is(h1, h2) {
-    font-size: 24px;
-  }
-  .nitro-heading {
-    top: 4%;
-  }
-  .nitro-tools {
-    bottom: 1%;
-  }
-  .nitro-space {
-    inset: 10% 12% 16%;
+  .nitro-pin {
+    padding-bottom: max(4px, env(safe-area-inset-bottom));
   }
 }

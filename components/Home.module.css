@@ -1,0 +1,274 @@
+.cover {
+  overflow: clip;
+  isolation: isolate;
+  position: relative;
+}
+.stage {
+  --controls: clamp(94px, 7vw, 132px);
+  position: relative;
+  height: clamp(calc(40vw + var(--controls)), calc(100svh - var(--header)), min(64vw, 1210px));
+}
+.identity {
+  position: absolute;
+  top: clamp(16px, 100% - var(--controls) - 38vw, 6%);
+  font-size: min(4.5vw, 84px);
+}
+.handle {
+  display: block;
+  margin-top: 0.35em;
+  font: 400 clamp(15px, 1.45vw, 24px)/1.1 var(--label);
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+}
+.identity:is(:hover, :focus-visible) .handle {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.stage h1 {
+  position: absolute;
+  bottom: var(--controls);
+  left: -0.035em;
+  z-index: 1;
+  font-size: min(10.3vw, 194px);
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  pointer-events: none;
+  color: var(--ink);
+  animation: title-in 0.7s ease-out;
+}
+.stage h1 span {
+  display: block;
+}
+@keyframes title-in {
+  from {
+    transform: translateY(0.12em);
+    opacity: 0;
+  }
+}
+.photos {
+  position: absolute;
+  inset: 0 -12% calc(var(--controls) + min(14vw, 265px)) 56%;
+  transform: rotate(-4.5deg);
+  transform-origin: bottom left;
+  touch-action: pan-y pinch-zoom;
+}
+.photos a {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sand);
+}
+.photos img,
+.collage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.14) saturate(0.86);
+}
+.photos img {
+  transition: scale 0.7s;
+  animation: reveal 0.55s ease-out;
+}
+@keyframes reveal {
+  from {
+    opacity: 0.55;
+    transform: scale(1.025);
+  }
+}
+@media (hover: hover) {
+  .photos a:hover img {
+    scale: 1.035;
+  }
+}
+.caption {
+  position: absolute;
+  bottom: 0;
+  display: grid;
+  width: 100%;
+  height: var(--controls);
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.caption :global(.home-networks) {
+  justify-self: start;
+  margin-left: -10px;
+}
+.explore,
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  font: 500 clamp(14px, 1.1vw, 19px)/1 var(--label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.explore svg,
+.pager svg {
+  transition: transform 0.28s;
+}
+.explore:hover svg {
+  transform: translateY(4px);
+}
+.pager {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+  margin-right: -8px;
+}
+.pager span span {
+  margin-inline: 4px;
+  color: var(--muted);
+}
+.pager button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.pager svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.2;
+}
+.pager button:first-child:hover svg {
+  transform: translateX(-4px);
+}
+.pager button:last-child:hover svg {
+  transform: translateX(4px);
+}
+.profile {
+  background: var(--sand);
+  padding-block: var(--section);
+  overflow: clip;
+}
+.spread {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 9%;
+  align-items: center;
+}
+.bio h2 {
+  font-size: clamp(56px, 8.5vw, 160px);
+  margin-bottom: 0.28em;
+}
+.bio > p:not(:first-child) {
+  font-size: clamp(17px, 1.47vw, 24px);
+  letter-spacing: -0.025em;
+  line-height: 1.6;
+  max-width: 52ch;
+}
+.bio p + p {
+  margin-top: 1em;
+}
+.bio :global(.actions) {
+  gap: 12px 32px;
+}
+.collage {
+  position: relative;
+  aspect-ratio: 1/1.1;
+}
+.collage img {
+  position: absolute;
+  width: 68%;
+  height: 84%;
+  object-position: center 25%;
+}
+.collage img:first-child {
+  left: 0;
+  top: 2%;
+  transform: rotate(-6deg);
+}
+.collage img:last-child {
+  width: 53%;
+  height: 62%;
+  right: 0;
+  bottom: 1%;
+  transform: rotate(5deg);
+  border: clamp(5px, 0.7vw, 12px) solid var(--paper);
+}
+@media (min-width: 1900px) {
+  .stage {
+    height: min(1100px, max(880px, 100svh - var(--header)));
+  }
+  .photos {
+    right: -10%;
+  }
+}
+@media (max-width: 930px) {
+  .stage {
+    --controls: 86px;
+    height: clamp(56vw, calc(100svh - var(--header)), 82vw);
+  }
+  .caption :global(.socials a) {
+    width: 35px;
+  }
+  .spread {
+    gap: 5%;
+  }
+  .pager {
+    gap: 4px;
+  }
+}
+@media (max-width: 760px) {
+  .stage {
+    --controls: 120px;
+    height: clamp(calc(133vw + var(--controls)), calc(100svh - var(--header)), 205vw);
+  }
+  .identity {
+    top: clamp(16px, 2.5%, 26px);
+    font-size: min(10vw, 54px);
+  }
+  .handle {
+    font-size: clamp(12px, 3.4vw, 18px);
+  }
+  .stage h1 {
+    font-size: 16.5vw;
+    bottom: calc(var(--controls) + 1.6vw);
+    line-height: 1.01;
+  }
+  .photos {
+    inset: calc(6% + 20vw) -9% calc(var(--controls) + 53vw) 9%;
+    transform: rotate(-4deg);
+  }
+  .caption {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 44px 44px;
+    align-content: center;
+    gap: 6px;
+  }
+  .caption :global(.home-networks) {
+    grid-column: span 2;
+    width: 100%;
+    margin: 0;
+  }
+  .caption :global(.socials) {
+    justify-content: space-between;
+  }
+  .caption :global(.socials a) {
+    width: 44px;
+  }
+  .explore {
+    justify-self: start;
+    gap: 8px;
+  }
+  .spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+  .collage {
+    width: 94%;
+    margin-inline: auto;
+    max-width: 420px;
+  }
+}
+@media (min-width: 520px) and (max-width: 760px) {
+  .stage {
+    height: calc(119vw + var(--controls));
+  }
+  .stage h1 {
+    font-size: 14.5vw;
+  }
+  .photos {
+    inset: calc(5% + 18vw) -12% calc(var(--controls) + 47vw) 21%;
+  }
+}

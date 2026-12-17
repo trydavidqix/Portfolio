@@ -37,23 +37,12 @@ test("mobile scroll opens, separates and reassembles the notebook without labels
   await expect(page.locator("#mesa h2")).toBeInViewport();
 });
 
-test("home and English setup start on scroll even with reduced motion", async ({ page }) => {
+test("English setup starts on scroll even with reduced motion", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/en/setup/");
   const section = page.locator("#nitro");
   await expect(section).toHaveClass(/nitro-active/);
-  await page.evaluate(() => document.fonts.ready);
-  await section.evaluate((el) =>
-    scrollBy({ top: el.getBoundingClientRect().top + 600, behavior: "instant" }),
-  );
-  await expect(section.locator(".nitro-pin")).toBeInViewport({ ratio: 0.99 });
-  await expect(section.locator("canvas")).toBeVisible({ timeout: 15000 });
-  await expect(section.getByRole("link")).toHaveCount(0);
-  await expect
-    .poll(() => section.evaluate((el) => Number(el.style.getPropertyValue("--travel"))))
-    .toBeCloseTo(1200 / (800 * 18), 3);
-  await page.goto("/en/setup/");
   await expect(section.locator("canvas")).toBeVisible();
   await expect(section.locator(".nitro-poster")).toBeHidden();
   await expect(section.locator("h1")).toHaveText("My setup.");
@@ -64,10 +53,10 @@ test("home and English setup start on scroll even with reduced motion", async ({
   await expect(section.locator(".nitro-poster")).toBeHidden();
 });
 
-test("old pause settings cannot block scrolling on the home or setup page", async ({ page }) => {
+test("old pause settings cannot block scrolling on either setup page", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 680 });
   await page.addInitScript(() => localStorage.setItem("dw-motion", "off"));
-  for (const path of ["/", "/setup/"]) {
+  for (const path of ["/setup/", "/en/setup/"]) {
     await page.goto(path);
     const scene = page.locator("#nitro");
     await expect(scene).toHaveClass(/nitro-live/);
@@ -103,7 +92,7 @@ test("regular setup URL responds to the scroll wheel immediately without an opt-
   expect(await page.evaluate(() => localStorage.getItem("dw-motion"))).toBeNull();
 });
 
-for (const path of ["/", "/setup/"]) {
+for (const path of ["/setup/", "/en/setup/"]) {
   test(
     "first mobile swipe moves the 3D scene on " + path + " with no button or saved setting",
     async ({ browser }) => {
@@ -129,7 +118,7 @@ for (const path of ["/", "/setup/"]) {
       await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       await expect
         .poll(() => scene.evaluate((el) => Number(el.style.getPropertyValue("--travel"))))
-        .toBeGreaterThan(path === "/" ? 0.04 : 0.15);
+        .toBeGreaterThan(0.15);
       await page.close();
     },
   );
@@ -143,7 +132,7 @@ for (const path of ["/", "/setup/"]) {
     const scene = page.locator("#nitro");
     const frames = scene.locator("canvas.nitro-frames");
     await expect(frames).toBeVisible();
-    await expect(frames).toHaveCSS("object-fit", path === "/" ? "cover" : "contain");
+    await expect(frames).toHaveCSS("object-fit", "contain");
     const snapshot = () => frames.evaluate((el: HTMLCanvasElement) => el.toDataURL());
     const closed = await snapshot();
     expect(
@@ -155,13 +144,13 @@ for (const path of ["/", "/setup/"]) {
       ),
     ).toBeTruthy();
     const distance = await scene.evaluate((el) => el.clientHeight - el.firstElementChild!.clientHeight);
-    const amount = Math.round(distance * (path === "/" ? 0.5 : 0.74));
+    const amount = Math.round(distance * 0.74);
     await page.mouse.wheel(0, amount);
     await expect.poll(async () => (await snapshot()) !== closed).toBe(true);
     await expect
       .poll(() => scene.evaluate((el) => Number(el.style.getPropertyValue("--travel"))))
       .toBeGreaterThan(0.7);
-    await page.mouse.wheel(0, path === "/" ? distance - amount : -amount);
+    await page.mouse.wheel(0, -amount);
     await expect.poll(async () => (await snapshot()) === closed).toBe(true);
   });
 }

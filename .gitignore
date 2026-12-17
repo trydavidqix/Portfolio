@@ -13,3 +13,9 @@ next-env.d.ts
 /entrega/
 /Social/
 /public/live-status.json.*.tmp
+/public/channel-views.json.*.tmp
+
+# Locally supplied font files
+/public/fonts/autography.*
+
+.vercel/

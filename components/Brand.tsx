@@ -1,20 +1,7 @@
 "use client";
 
-import { broadcasts, channels, href, t, type LocaleProps, type Network } from "./data";
+import { broadcasts, channels, t, type LocaleProps, type Network } from "./data";
 import { useBroadcasts } from "./StreamStatus";
-
-export function Logo({ lang }: LocaleProps) {
-  return (
-    <a
-      className="brand"
-      href={href(lang)}
-      aria-label={t(lang)("David William, início", "David William, home")}
-    >
-      <img width="105" height="40" src="/dw.svg" alt="DW." />
-      <span>David William</span>
-    </a>
-  );
-}
 
 export function NetworkIcon({ network }: { network: Network }) {
   const paths = {
@@ -58,11 +45,11 @@ export function NetworkIcon({ network }: { network: Network }) {
   );
 }
 
-export function Socials({ lang }: LocaleProps) {
+export function Socials({ lang, label }: LocaleProps & { label?: string }) {
   const active = useBroadcasts();
   const liveLabel = t(lang)("Ao vivo", "Live now");
   return (
-    <nav className="socials" aria-label={t(lang)("Redes sociais", "Social media")}>
+    <nav className="socials" aria-label={label ?? t(lang)("Redes sociais", "Social media")}>
       {(Object.keys(channels) as Network[]).map((network) => {
         const liveUrl = active.includes(network) ? broadcasts[network] : undefined;
         const label = liveUrl ? network + " · " + liveLabel : network;

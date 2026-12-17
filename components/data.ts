@@ -1,15 +1,19 @@
 export type Language = "pt" | "en";
 export type LocaleProps = { lang: Language };
 export const t = (lang: Language) => (pt: string, en: string) => (lang === "pt" ? pt : en);
-export const href = (lang: Language, page = "") => (lang === "pt" ? "/" : "/en/") + (page ? page + "/" : "");
+export const href = (lang: Language, page: Page = "") =>
+  (lang === "pt" ? "/" : "/en/") + (page ? page + "/" : "");
+
+// Public form identifier issued by FormSubmit for this portfolio.
+export const contactFormId = "141d90110744b72f300254e2f69db645";
 
 export const channels = {
   Instagram: "https://www.instagram.com/davidwilliamdot/",
-  YouTube: "https://www.youtube.com/channel/UCA1m2QRYxBGoMxHWkjLT3Vw",
+  YouTube: "https://www.youtube.com/@Davidwilliamdot",
   TikTok: "https://www.tiktok.com/@davidwilliamdot",
   Twitch: "https://www.twitch.tv/davidwilliamdot",
   Kick: "https://kick.com/davidwilliamdot",
-  Facebook: "https://www.facebook.com/1481506275037179",
+  Facebook: "https://www.facebook.com/davidwilliamdot",
   GitHub: "https://github.com/trydavidqix",
 };
 export type Network = keyof typeof channels;
@@ -31,12 +35,12 @@ export const pages = [
   "about",
   "setup",
   "projects",
-  "tools",
   "media-kit",
   "partnerships",
   "contact",
 ] as const;
 export type Page = (typeof pages)[number];
+export const isWorld = (page: Page): page is World => worlds.some((world) => world === page);
 export type PageProps = LocaleProps & { page: Page };
 export const labels = (l: Language): Record<Page, string> => ({
   "": t(l)("Início", "Home"),
@@ -47,7 +51,6 @@ export const labels = (l: Language): Record<Page, string> => ({
   about: t(l)("Sobre mim", "About me"),
   setup: t(l)("Meu setup", "My setup"),
   projects: t(l)("Projetos", "Projects"),
-  tools: "DW AI Hub",
   "media-kit": "Media Kit",
   partnerships: t(l)("Parcerias", "Partnerships"),
   contact: t(l)("Contato", "Contact"),
@@ -61,8 +64,6 @@ export const worldCopy = (lang: Language) => {
         "De um roteiro de 30 segundos a uma viagem pela Roma Antiga. Aqui eu exploro como a IA pode mudar o jeito de contar histórias.",
         "From a 30-second script to a trip to ancient Rome. This is where I explore how AI can change the way we tell stories.",
       ),
-      more: "tools",
-      link: tr("Explorar prompts", "Explore prompts"),
     },
     tech: {
       kicker: tr("Tecnologia", "Technology"),
@@ -70,7 +71,7 @@ export const worldCopy = (lang: Language) => {
         "O que muda quando troco uma peça do setup? Coloco os equipamentos à prova em gravações, edições e partidas.",
         "What changes when I switch out part of my setup? I put gear to the test in recordings, edits and matches.",
       ),
-      more: "setup",
+      more: "setup" as const,
       link: tr("Conhecer o setup", "Explore the setup"),
     },
     gaming: {
@@ -86,7 +87,7 @@ export const worldCopy = (lang: Language) => {
         "O que acontece quando desligo o PC. Treino, rotina em Portugal e os bastidores que quase nunca entram no corte final.",
         "Life after I shut down the PC. Training, daily life in Portugal and the moments that rarely make the final cut.",
       ),
-      more: "about",
+      more: "about" as const,
       link: tr("Mais sobre mim", "More about me"),
     },
   };
@@ -141,13 +142,6 @@ export const clips = (lang: Language): Clip[] => {
   ];
 };
 
-// Metricool, 15 Nov – 14 Dec 2026, Europe/Lisbon. Sum of daily views reported by each platform.
-export const views: { channel: Network; value: number }[] = [
-  { channel: "YouTube", value: 27463 },
-  { channel: "TikTok", value: 21714 },
-  { channel: "Facebook", value: 14188 },
-  { channel: "Instagram", value: 5455 },
-];
 export const offers = (l: Language) => {
   const tr = t(l);
   return [

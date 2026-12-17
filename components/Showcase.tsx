@@ -1,11 +1,6 @@
 import { ArrowDownRight, ArrowUp, ArrowUpRight } from "lucide-react";
-import { Logo, Socials } from "./Brand";
-import { Nitro } from "./Nitro";
-import { href, labels, t, type LocaleProps } from "./data";
-
-export function Home({ lang }: LocaleProps) {
-  return <Nitro lang={lang} />;
-}
+import { Socials } from "./Brand";
+import { href, labels, t, type LocaleProps, type PageProps } from "./data";
 
 export function Collaborate({ lang }: LocaleProps) {
   const tr = t(lang);
@@ -32,20 +27,23 @@ export function Collaborate({ lang }: LocaleProps) {
   );
 }
 
-export function Footer({ lang }: LocaleProps) {
+export function Footer({ lang, page }: PageProps) {
   const tr = t(lang);
+  const links = ["", "about", "projects", "setup", "partnerships", "contact"] as const;
+  const titles = labels(lang);
   return (
     <footer className="frame">
       <div className="footer-main">
-        <Logo lang={lang} />
         <nav aria-label={tr("Rodapé", "Footer")}>
-          {(["about", "projects", "partnerships", "contact"] as const).map((slug) => (
-            <a href={href(lang, slug)} key={slug}>
-              {labels(lang)[slug]}
-            </a>
-          ))}
+          {links
+            .filter((slug) => slug !== page)
+            .map((slug) => (
+              <a href={href(lang, slug)} key={slug}>
+                {titles[slug]}
+              </a>
+            ))}
         </nav>
-        <Socials lang={lang} />
+        <Socials lang={lang} label={tr("Redes sociais no rodapé", "Footer social media")} />
       </div>
       <div className="fine">
         <span>© 2026 David William</span>

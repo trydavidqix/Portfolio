@@ -1,4 +1,4 @@
-DailyVlog · public/images/dailyvlog.png · public/images/dailyvlog-camera.webp
+DailyVlog · public/images/dailyvlog-camera.webp
 Ícone fornecido por David William para o portfólio.
 
 TurboCut · public/images/turbocut.svg

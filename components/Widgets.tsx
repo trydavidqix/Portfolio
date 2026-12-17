@@ -1,152 +1,134 @@
 "use client";
 
-import { useState, useEffect, useRef, type FormEvent } from "react";
-import { Play, ArrowUpRight, ArrowRight, Check, Copy, Download, ChevronDown } from "lucide-react";
-import { channels, clips, offers, t, type LocaleProps, type World } from "./data";
-import { NetworkIcon } from "./Brand";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Check, ChevronDown, Send } from "lucide-react";
+import { contactFormId, offers, t, type LocaleProps } from "./data";
 
-export function VideoGallery({ lang, list }: LocaleProps & { list?: World }) {
-  const tr = t(lang);
-  const filters = [tr("Todos", "All"), "Instagram", "YouTube", "TikTok"];
-  const [filter, setFilter] = useState(0);
-  const shown = clips(lang).filter((c) =>
-    list ? c.world === list : !filter || c.platform === filters[filter],
-  );
-  return (
-    <div className="gallery">
-      {!list && (
-        <div className="filters" role="group" aria-label={tr("Filtrar vídeos", "Filter videos")}>
-          {filters.map((name, i) => (
-            <button type="button" aria-pressed={i === filter} onClick={() => setFilter(i)} key={name}>
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="videos">
-        {shown.map((c) => (
-          <a className="clip" key={c.url} href={c.url} target="_blank" rel="noopener noreferrer">
-            <div className="cover">
-              <img alt="" src={"/images/" + c.cover + ".webp"} loading="lazy" width="832" height="464" />
-              <span>
-                <Play size={18} fill="currentColor" />
-              </span>
-            </div>
-            <span className="channel">
-              <NetworkIcon network={c.platform} />
-              {c.platform}
-            </span>
-            <h3>
-              {c.title}
-              <ArrowUpRight size={18} />
-            </h3>
-          </a>
-        ))}
-      </div>
-    </div>
-  );
-}
+const provider = "https://formsubmit.co";
+type Delivery = "ready" | "sending" | "waiting" | "sent" | "error" | "unconfirmed";
 
-export function PrintKit({ lang }: LocaleProps) {
-  return (
-    <button className="btn secondary" onClick={() => window.print()}>
-      {t(lang)("Salvar em PDF", "Save as PDF")}
-      <Download size={17} />
-    </button>
-  );
-}
+async function sendProposal(form: HTMLFormElement) {
+  const values = new FormData(form);
+  const field = (name: string) => String(values.get(name) ?? "").trim();
+  const body: Record<string, string> = {
+    name: field("company"),
+    email: field("email"),
+    formato: field("type"),
+    message: field("message"),
+    _subject: "Parceria • " + field("type") + " • " + field("company"),
+    _template: "table",
+    _honey: field("_honey"),
+  };
+  if (field("budget")) body["Orçamento"] = field("budget");
 
-export function CopyText({ lang, text, label }: LocaleProps & { text: string; label: string }) {
-  const tr = t(lang);
-  const [status, setStatus] = useState<"idle" | "success" | "manual">("idle");
-  useEffect(() => {
-    if (status !== "success") return;
-    const timeout = setTimeout(() => setStatus("idle"), 3000);
-    return () => clearTimeout(timeout);
-  }, [status]);
-  return (
-    <>
-      <button
-        className="btn secondary"
-        type="button"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(text);
-            setStatus("success");
-          } catch {
-            setStatus("manual");
-          }
-        }}
-        aria-live="polite"
-      >
-        {status === "success" ? (
-          <>
-            {tr("Copiado", "Copied")}
-            <Check size={17} />
-          </>
-        ) : (
-          <>
-            {label}
-            <Copy size={17} />
-          </>
-        )}
-      </button>
-      {status === "manual" && (
-        <label>
-          {tr("Selecione e copie o texto abaixo.", "Select and copy the text below.")}
-          <textarea rows={5} readOnly defaultValue={text} onFocus={(e) => e.target.select()} />
-        </label>
-      )}
-    </>
-  );
+  const response = await fetch(provider + "/ajax/" + contactFormId, {
+    method: "POST",
+    body: JSON.stringify(body),
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    credentials: "omit",
+    keepalive: true,
+    signal: AbortSignal.timeout(150000),
+  });
+  if (response.status >= 500) return "unconfirmed";
+  if (!response.ok) return "error";
+  const result = await response.json();
+  const accepted =
+    (result?.success === "true" || result?.success === true) &&
+    !/activate|activation|confirm your email/i.test(result.message);
+  return accepted ? "sent" : "error";
 }
 
 export function Brief({ lang }: LocaleProps) {
   const tr = t(lang);
-  const [brief, setBrief] = useState("");
-  const ref = useRef<HTMLSelectElement>(null);
-  const summary = useRef<HTMLHeadingElement>(null);
-  const form = useRef<HTMLFormElement>(null);
+  const [delivery, setDelivery] = useState<Delivery>("ready");
+  const select = useRef<HTMLSelectElement>(null);
+  const success = useRef<HTMLHeadingElement>(null);
   const types = offers(lang);
-  useEffect(() => {
-    const type = new URLSearchParams(location.search).get("type");
-    if (ref.current && type && types[Number(type)]) ref.current.value = types[Number(type)];
-  }, [lang]);
-  useEffect(() => {
-    if (brief) summary.current?.focus();
-  }, [brief]);
+  const sending = delivery === "sending" || delivery === "waiting";
+  const sent = delivery === "sent";
 
-  function prepare(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const get = (k: string) => String(data.get(k) || "").trim();
-    setBrief(
-      [
-        tr("Olá, David! Somos da ", "Hi David! We’re from ") + get("company") + ".",
-        tr("Queremos conversar sobre ", "We’d like to discuss ") + get("type") + ".",
-        get("message"),
-        get("budget") && tr("Orçamento de ", "Our budget is ") + get("budget"),
-        tr("Contato • ", "Contact • ") + get("email"),
-      ]
-        .filter(Boolean)
-        .join("\n\n"),
+  useEffect(() => {
+    const index = new URLSearchParams(location.search).get("type");
+    const field = select.current;
+    if (field && index && /^\d+$/.test(index) && Number(index) + 1 < field.options.length) {
+      field.selectedIndex = Number(index) + 1;
+    }
+  }, [lang, sent]);
+  useEffect(() => {
+    if (sent) success.current?.focus();
+  }, [sent]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (sending) return;
+    const form = event.currentTarget;
+    setDelivery("sending");
+    const timer = window.setTimeout(() => setDelivery("waiting"), 8000);
+    try {
+      setDelivery(await sendProposal(form));
+    } catch {
+      setDelivery("unconfirmed");
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  if (sent) {
+    return (
+      <div id="proposal" className="brief receipt" role="status">
+        <Check size={30} aria-hidden="true" />
+        <h2 tabIndex={-1} ref={success}>
+          {tr("Proposta enviada", "Proposal sent")}
+          <b>.</b>
+        </h2>
+        <p>
+          {tr(
+            "Obrigado pelo contato! Vou ler sua proposta e responder pelo e-mail informado.",
+            "Thanks for getting in touch! I’ll review your proposal and reply to the email address you provided.",
+          )}
+        </p>
+        <button type="button" className="text-link" onClick={() => setDelivery("ready")}>
+          {tr("Enviar outra proposta", "Send another proposal")}
+        </button>
+      </div>
     );
   }
+
   return (
-    <div className="brief">
-      <form onSubmit={prepare} ref={form} hidden={!!brief}>
+    <div id="proposal" className="brief">
+      <form method="post" action={provider + "/" + contactFormId} onSubmit={submit} aria-busy={sending}>
+        <input type="text" name="_honey" tabIndex={-1} autoComplete="off" hidden />
+        <input type="hidden" name="_subject" value="Proposta de parceria • David William" />
         <label>
           {tr("Nome da empresa", "Company name")}
-          <input name="company" required pattern=".*\S.*" autoComplete="organization" maxLength={70} />
+          <input
+            disabled={sending}
+            name="company"
+            required
+            pattern=".*\S.*"
+            autoComplete="organization"
+            maxLength={70}
+          />
         </label>
         <label>
           {tr("E-mail profissional", "Business email")}
-          <input name="email" type="email" required autoComplete="email" maxLength={120} />
+          <input disabled={sending} name="email" type="email" required autoComplete="email" maxLength={120} />
         </label>
         <label>
           {tr("Tipo de parceria", "Partnership type")}
           <span className="select-wrap">
-            <select ref={ref} required name="type" defaultValue="">
+            <select
+              disabled={sending}
+              ref={select}
+              required
+              name="type"
+              defaultValue=""
+              onChange={(event) => {
+                const url = new URL(location.href);
+                url.searchParams.set("type", String(event.currentTarget.selectedIndex - 1));
+                history.replaceState(history.state, "", url);
+              }}
+            >
               <option value="" disabled>
                 {tr("Selecione um formato", "Choose a format")}
               </option>
@@ -160,11 +142,12 @@ export function Brief({ lang }: LocaleProps) {
         </label>
         <label>
           {tr("Orçamento (opcional)", "Budget (optional)")}
-          <input name="budget" maxLength={40} />
+          <input disabled={sending} name="budget" maxLength={40} />
         </label>
         <label>
           {tr("Proposta", "Proposal")}
           <textarea
+            disabled={sending}
             name="message"
             rows={4}
             required
@@ -180,49 +163,41 @@ export function Brief({ lang }: LocaleProps) {
             }
           />
         </label>
-        <button className="btn primary" type="submit">
-          {tr("Preparar proposta", "Prepare proposal")}
-          <ArrowRight size={18} />
+        <button className="btn primary" type="submit" disabled={sending}>
+          {sending ? tr("Enviando…", "Sending…") : tr("Enviar proposta", "Send proposal")}
+          <Send size={17} aria-hidden="true" />
         </button>
+        {delivery === "waiting" && (
+          <small role="status">
+            {tr(
+              "Aguardando confirmação. Mantenha esta página aberta por mais um momento.",
+              "Waiting for confirmation. Please keep this page open a little longer.",
+            )}
+          </small>
+        )}
+        {delivery === "unconfirmed" && (
+          <p role="alert">
+            {tr(
+              "Não foi possível confirmar o envio. A proposta pode ter chegado. Antes de reenviar, fale comigo pelo Instagram.",
+              "Delivery could not be confirmed. Your proposal may have arrived. Please check with me on Instagram before sending it again.",
+            )}
+          </p>
+        )}
+        {delivery === "error" && (
+          <p role="alert">
+            {tr(
+              "Não foi possível confirmar o envio. Seus dados continuam no formulário. Tente novamente ou fale comigo pelo Instagram.",
+              "We couldn’t confirm delivery. Your details are still here. Try again or reach me on Instagram.",
+            )}
+          </p>
+        )}
         <small>
           {tr(
-            "Você poderá revisar e copiar a mensagem antes de enviá-la pelo Instagram.",
-            "Review and copy your message before sending it on Instagram.",
+            "O FormSubmit encaminha sua proposta por e-mail. Uso os dados para responder ao seu contato.",
+            "FormSubmit forwards your proposal by email. I use your details to respond to your inquiry.",
           )}
         </small>
       </form>
-      {brief && (
-        <div className="review">
-          <h2 ref={summary} tabIndex={-1}>
-            {tr("Sua proposta", "Your proposal")}
-            <b>.</b>
-          </h2>
-          <p>
-            {tr(
-              "Copie a proposta, abra o Instagram e cole o texto em uma mensagem para @davidwilliamdot.",
-              "Copy the proposal, open Instagram and paste it into a message to @davidwilliamdot.",
-            )}
-          </p>
-          <pre>{brief}</pre>
-          <div className="actions">
-            <CopyText lang={lang} text={brief} label={tr("Copiar proposta", "Copy proposal")} />
-            <a href={channels.Instagram} target="_blank" rel="noopener noreferrer" className="btn primary">
-              {tr("Abrir Instagram", "Open Instagram")}
-              <ArrowUpRight size={16} />
-            </a>
-          </div>
-          <button
-            type="button"
-            className="text-link"
-            onClick={() => {
-              setBrief("");
-              requestAnimationFrame(() => form.current?.querySelector("input")?.focus());
-            }}
-          >
-            {tr("Editar proposta", "Edit proposal")}
-          </button>
-        </div>
-      )}
     </div>
   );
 }

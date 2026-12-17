@@ -11,7 +11,7 @@ export function useBroadcasts() {
   return useContext(Status);
 }
 
-// One request per page, shared by the rail, menu and footer. Only local channel URLs are allowed.
+// One request per page, shared by the cover and footer. Only local channel URLs are allowed.
 export function StreamStatus({ children }: { children: ReactNode }) {
   const [active, setActive] = useState<Network[]>([]);
   useEffect(() => {

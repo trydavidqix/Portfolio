@@ -1,18 +1,19 @@
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Play } from "lucide-react";
 import {
   channels,
+  clips,
   labels,
   worldCopy,
   href,
   t,
   offers,
-  views,
   type LocaleProps,
   type PageProps,
   type World,
 } from "./data";
-import { Brief, CopyText, PrintKit, VideoGallery } from "./Widgets";
-import { NetworkIcon, Socials } from "./Brand";
+import { ChannelViews } from "./ChannelViews";
+import { Brief } from "./Widgets";
+import { NetworkIcon } from "./Brand";
 import { Collaborate } from "./Showcase";
 import { Nitro } from "./Nitro";
 import { GitHubProjects } from "./GitHubProjects";
@@ -86,10 +87,36 @@ function Workstation({ lang }: LocaleProps) {
     <div className="notes">
       {modes.map(([mode, gear, copy]) => (
         <article key={mode}>
-          <span>{mode.toUpperCase()}</span>
+          <span className="mode">{mode}</span>
           <h3>{gear}</h3>
           <p>{copy}</p>
         </article>
+      ))}
+    </div>
+  );
+}
+
+function VideoGallery({ lang, world }: LocaleProps & { world: World }) {
+  const shown = clips(lang).filter((clip) => clip.world === world);
+  return (
+    <div className="videos">
+      {shown.map((c) => (
+        <a className="clip" key={c.url} href={c.url} target="_blank" rel="noopener noreferrer">
+          <div className="cover">
+            <img alt="" src={"/images/" + c.cover + ".webp"} loading="lazy" width="832" height="464" />
+            <span>
+              <Play size={18} fill="currentColor" />
+            </span>
+          </div>
+          <span className="channel">
+            <NetworkIcon network={c.platform} />
+            {c.platform}
+          </span>
+          <h3>
+            {c.title}
+            <ArrowUpRight size={18} />
+          </h3>
+        </a>
       ))}
     </div>
   );
@@ -122,7 +149,7 @@ function WorldPage({ lang, world }: LocaleProps & { world: World }) {
           {world === "tech" ? tr("Como eu testo", "How I test") : tr("Para assistir", "Watch now")}
           <b>.</b>
         </h2>
-        {world === "tech" ? <TechNotes lang={lang} /> : <VideoGallery lang={lang} list={world} />}
+        {world === "tech" ? <TechNotes lang={lang} /> : <VideoGallery lang={lang} world={world} />}
       </section>
     </>
   );
@@ -130,6 +157,7 @@ function WorldPage({ lang, world }: LocaleProps & { world: World }) {
 
 function Proposals({ lang }: LocaleProps) {
   const tr = t(lang);
+  const formats = offers(lang);
   return (
     <>
       <p className="eyebrow">{tr("Para marcas e agências", "For brands and agencies")}</p>
@@ -144,7 +172,7 @@ function Proposals({ lang }: LocaleProps) {
         )}
       </p>
       <div className="offer-grid">
-        {offers(lang).map((format, i) => (
+        {formats.map((format, i) => (
           <a href={href(lang, "contact") + "?type=" + i} key={format}>
             <span>0{i + 1}</span>
             {format}
@@ -153,7 +181,7 @@ function Proposals({ lang }: LocaleProps) {
         ))}
       </div>
       <div className="actions">
-        <a className="btn primary" href={href(lang, "contact")}>
+        <a className="btn primary" href={href(lang, "contact") + "?type=" + formats.length}>
           {tr("Falar sobre outra ideia", "Discuss another idea")}
           <ArrowUpRight size={16} />
         </a>
@@ -166,14 +194,28 @@ function Proposals({ lang }: LocaleProps) {
   );
 }
 
+function ContactLinks() {
+  return (
+    <div className="contact-links">
+      <a
+        href={channels.Instagram}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram @davidwilliamdot"
+      >
+        <NetworkIcon network="Instagram" />
+        @davidwilliamdot
+      </a>
+    </div>
+  );
+}
+
 function Kit({ lang }: LocaleProps) {
   const tr = t(lang);
   return (
     <article className="kit">
       <p className="eyebrow">Media Kit • Portugal</p>
-      <h1>
-        David William<b>.</b>
-      </h1>
+      <h1 className="signature">David William</h1>
       <p className="lead">
         {tr(
           "Criador digital em Portugal. Produzo tutoriais de IA, reviews de tecnologia, edits de gaming e vlogs para redes sociais.",
@@ -181,86 +223,17 @@ function Kit({ lang }: LocaleProps) {
         )}
       </p>
       <h2>{tr("Visualizações por canal", "Views by channel")}</h2>
-      <div className="stats">
-        {views.map(({ channel, value }) => (
-          <a href={channels[channel]} key={channel} target="_blank" rel="noopener noreferrer">
-            <span>
-              <NetworkIcon network={channel} />
-              {channel}
-              <ArrowUpRight size={16} />
-            </span>
-            <strong>{value.toLocaleString(lang === "pt" ? "pt-BR" : "en-US")}</strong>
-          </a>
-        ))}
-      </div>
-      <p className="source">
-        Metricool ·{" "}
-        {tr(
-          "15 nov a 14 dez de 2026 · Soma das visualizações diárias disponíveis. Cada rede usa seu próprio critério de contagem.",
-          "15 Nov to 14 Dec 2026 · Sum of available daily views. Each platform uses its own counting method.",
-        )}
-      </p>
+      <ChannelViews lang={lang} />
       <h2>{tr("Formatos para marcas", "Brand formats")}</h2>
       <p className="lead">{offers(lang).join("  ·  ")}</p>
-      <p className="handle">Instagram • @davidwilliamdot</p>
+      <ContactLinks />
       <div className="actions">
         <a className="btn primary" href={href(lang, "partnerships")}>
           {tr("Propor parceria", "Propose a partnership")}
           <ArrowUpRight size={16} />
         </a>
-        <PrintKit lang={lang} />
       </div>
     </article>
-  );
-}
-
-function Lab({ lang }: LocaleProps) {
-  const tr = t(lang);
-  const prompts = [
-    [
-      tr("Roteiro curto", "Short script"),
-      tr(
-        "Crie um roteiro de 30 segundos sobre [tema] para [público]. Abra com uma pergunta específica. Divida o vídeo em cinco cenas, indique a duração de cada uma e separe a fala do que aparece na tela. Sinalize alegações que precisam de fonte.",
-        "Write a 30-second script about [topic] for [audience]. Start with a specific question. Give me five timed scenes with separate dialogue and visuals. Flag claims that need sources.",
-      ),
-    ],
-    [
-      tr("Direção de arte", "Art direction"),
-      tr(
-        "Descreva três enquadramentos para [cena]. Mantenha os personagens, o figurino e a hora do dia consistentes. Varie a distância da câmera. Para cada opção, descreva o primeiro plano, o fundo e a direção da luz.",
-        "Describe three shots for [scene]. Keep the characters, wardrobe and time of day consistent. Vary camera distance. For each option, describe foreground, background and light direction.",
-      ),
-    ],
-    [
-      tr("Review de produto", "Product review"),
-      tr(
-        "Organize minhas notas sobre [produto] em um roteiro. Separe observações, opinião e pontos que ainda preciso testar. Não invente especificações. Termine com uma situação em que eu recomendaria o produto e outra em que não. Notas — [cole aqui].",
-        "Turn my notes on [product] into a script. Separate observations, opinions and items I should still test. Don’t invent specs. End with one use case where I’d recommend it and another where I wouldn’t. Notes — [paste here].",
-      ),
-    ],
-  ];
-  return (
-    <>
-      <p className="eyebrow">AI Lab</p>
-      <h1>
-        DW AI Hub<b>.</b>
-      </h1>
-      <p className="lead">
-        {tr(
-          "Prompts para o processo criativo. Copie e substitua os trechos entre colchetes pelos detalhes do seu vídeo.",
-          "Prompts for your creative process. Copy one and replace the bracketed terms with details about your video.",
-        )}
-      </p>
-      <div className="prompt-list">
-        {prompts.map(([title, text]) => (
-          <article key={title}>
-            <h3>{title}</h3>
-            <p>{text}</p>
-            <CopyText lang={lang} text={text} label={tr("Copiar prompt", "Copy prompt")} />
-          </article>
-        ))}
-      </div>
-    </>
   );
 }
 
@@ -278,15 +251,11 @@ function Inside({ lang, page }: PageProps) {
             </h1>
             <p className="lead">
               {tr(
-                "Tem uma ideia para uma campanha? Monte sua proposta ou me chame direto no Instagram.",
-                "Have a campaign idea? Put your proposal together or contact me directly on Instagram.",
+                "Tem uma ideia para uma campanha? Envie sua proposta por aqui ou fale comigo pelo Instagram.",
+                "Have a campaign idea? Send your proposal here or reach me on Instagram.",
               )}
             </p>
-            <a href={channels.Instagram} target="_blank" rel="noopener noreferrer" className="text-link">
-              <NetworkIcon network="Instagram" />
-              @davidwilliamdot
-              <ArrowUpRight size={16} />
-            </a>
+            <ContactLinks />
           </div>
           <Brief lang={lang} />
         </section>
@@ -295,8 +264,6 @@ function Inside({ lang, page }: PageProps) {
       return <Kit lang={lang} />;
     case "partnerships":
       return <Proposals lang={lang} />;
-    case "tools":
-      return <Lab lang={lang} />;
     case "setup":
       return (
         <>
@@ -321,9 +288,6 @@ function Inside({ lang, page }: PageProps) {
             height="720"
             loading="lazy"
           />
-          <a className="text-link" href={href(lang) + "#nitro"}>
-            {tr("Explorar a mesa em 3D", "Explore the desk in 3D")} <ArrowUpRight size={18} />
-          </a>
           <Workstation lang={lang} />
           <a className="text-link" href={href(lang, "partnerships")}>
             {tr("Propor um teste de produto", "Pitch a product test")}
@@ -339,13 +303,11 @@ function Inside({ lang, page }: PageProps) {
           <section className="detail-hero">
             <div>
               <p className="eyebrow">{labels(lang).about}</p>
-              <h1>
-                David William<b>.</b>
-              </h1>
+              <h1 className="signature">David William</h1>
               <p className="lead">
                 {tr(
-                  "Sou criador digital e moro em Portugal. Minha parte favorita de editar é encontrar o ritmo de uma cena. Pode ser o movimento de um carro em Vice City ou o barulho de uma tecla antes de começar a partida.",
-                  "I’m a digital creator living in Portugal. My favourite part of editing is finding the rhythm of a scene. It could be the movement of a car in Vice City or the tap of a key just before a match.",
+                  "Sou criador de conteúdo e desenvolvedor em Ovar, Portugal. Minha parte favorita de editar é encontrar o ritmo de uma cena. Pode ser o movimento de um carro em Vice City ou o barulho de uma tecla antes de começar a partida.",
+                  "I’m a creator and software developer based in Ovar, Portugal. My favourite part of editing is finding the rhythm of a scene. It could be the movement of a car in Vice City or the tap of a key just before a match.",
                 )}
               </p>
               <p className="lead">
@@ -354,14 +316,16 @@ function Inside({ lang, page }: PageProps) {
                   "When I leave my desk, the camera comes along. That’s where workouts, vlogs and failed attempts that end up becoming videos come in.",
                 )}
               </p>
-              <Socials lang={lang} />
             </div>
             <img
               className="detail-img bio-photo"
-              src="/images/david.webp"
-              alt=""
-              width="1254"
-              height="1254"
+              src="/images/david-perfil.webp"
+              alt={tr(
+                "David William sorrindo em preto e branco",
+                "Black and white portrait of David William smiling",
+              )}
+              width="1080"
+              height="1920"
             />
           </section>
           <Collaborate lang={lang} />
@@ -376,7 +340,7 @@ export function Detail(props: PageProps) {
   if (props.page === "setup") {
     return (
       <>
-        <Nitro lang={props.lang} standalone />
+        <Nitro lang={props.lang} />
         <div id="mesa" className="frame inside band">
           <Inside {...props} />
         </div>

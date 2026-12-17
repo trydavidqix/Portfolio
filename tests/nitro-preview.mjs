@@ -4,10 +4,7 @@ import { once } from "node:events";
 import { mkdir } from "node:fs/promises";
 
 const browser = await chromium.launch();
-const desk = process.argv.includes("--desk");
-const prefix = desk ? "tour" : "nitro";
-const url =
-  (process.env.PREVIEW_URL || "http://127.0.0.1:4173").replace(/\/$/, "") + (desk ? "/" : "/setup/");
+const url = (process.env.PREVIEW_URL || "http://127.0.0.1:4173").replace(/\/$/, "") + "/setup/";
 async function travel(page, progress) {
   await page.evaluate(async (fraction) => {
     const track = document.querySelector(".nitro");
@@ -23,7 +20,7 @@ async function load(viewport, scale = 1) {
     deviceScaleFactor: scale,
     isMobile: viewport.width < 600,
     hasTouch: viewport.width < 600,
-    reducedMotion: desk ? "reduce" : "no-preference",
+    reducedMotion: "no-preference",
   });
   await page.goto(url, { waitUntil: "load" });
   await page.waitForSelector(".nitro-live");
@@ -32,7 +29,6 @@ async function load(viewport, scale = 1) {
 }
 
 try {
-  if (desk && process.argv.includes("--poster")) throw new Error("Use node tests/nitro-frames.mjs --desk");
   if (process.argv.includes("--poster")) {
     // Capture the real WebGL model on an alpha background for reduced motion / no WebGL.
     const page = await load({ width: 1320, height: 1040 }, 1.4);
@@ -72,9 +68,7 @@ try {
     await page.close();
   } else {
     await mkdir("entrega", { recursive: true });
-    const page = desk
-      ? await load({ width: 408, height: 864 }, 1.5)
-      : await load({ width: 390, height: 844 }, 2);
+    const page = await load({ width: 390, height: 844 }, 2);
     const encoder = spawn(
       "ffmpeg",
       [
@@ -84,7 +78,7 @@ try {
         "-f",
         "image2pipe",
         "-framerate",
-        desk ? "24" : "30",
+        "30",
         "-vcodec",
         "mjpeg",
         "-i",
@@ -99,7 +93,7 @@ try {
         "16",
         "-movflags",
         "+faststart",
-        "entrega/" + prefix + "-3d.mp4",
+        "entrega/nitro-3d.mp4",
       ],
       { stdio: ["pipe", "ignore", "inherit"], windowsHide: true },
     );
@@ -112,35 +106,21 @@ try {
         if (!encoder.stdin.write(frame)) await once(encoder.stdin, "drain");
       }
     };
-    if (desk) {
-      await page.screenshot({ path: "entrega/tour-celular.png" });
-      await sweep(0, 0, 22);
-      for (let i = 1; i <= 484; i++) {
-        await travel(page, i / 484);
-        const frame = await page.screenshot({ type: "jpeg", quality: 94 });
-        if (!encoder.stdin.write(frame)) await once(encoder.stdin, "drain");
-        if (i === 242) await page.screenshot({ path: "entrega/tour-meio.png" });
-        if (i % 22 === 0) console.log("Etapa", i / 22, "/ 22");
-      }
-      await page.screenshot({ path: "entrega/tour-final.png" });
-      await sweep(1, 1, 22);
-    } else {
-      await sweep(0, 0, 15);
-      await sweep(0, 0.28, 56);
-      await sweep(0.28, 0.28, 9);
-      await sweep(0.28, 1, 118);
-      await sweep(1, 1, 30);
-      await page.screenshot({ path: "entrega/nitro-celular.png" });
-      await sweep(1, 0, 85);
-      await sweep(0, 0, 16);
-    }
+    await sweep(0, 0, 15);
+    await sweep(0, 0.28, 56);
+    await sweep(0.28, 0.28, 9);
+    await sweep(0.28, 1, 118);
+    await sweep(1, 1, 30);
+    await page.screenshot({ path: "entrega/nitro-celular.png" });
+    await sweep(1, 0, 85);
+    await sweep(0, 0, 16);
     encoder.stdin.end();
     if ((await done)[0] !== 0) throw new Error("Falha ao gerar a prévia em vídeo");
     await page.close();
     const desktop = await load({ width: 1440, height: 900 });
-    await travel(desktop, desk ? 0 : 1);
+    await travel(desktop, 1);
     await desktop.waitForTimeout(700);
-    await desktop.screenshot({ path: "entrega/" + prefix + "-desktop.png" });
+    await desktop.screenshot({ path: "entrega/nitro-desktop.png" });
     await desktop.close();
   }
 } finally {

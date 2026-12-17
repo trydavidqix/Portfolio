@@ -1,0 +1,74 @@
+.socials {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+}
+.socials a {
+  display: grid;
+  place-items: center;
+  flex: 0 1 43px;
+  min-width: 0;
+  height: 44px;
+  width: 43px;
+  transition:
+    transform 0.24s,
+    color 0.24s;
+}
+.socials svg {
+  width: 20px;
+  height: 20px;
+}
+.socials [data-network="YouTube"] svg {
+  width: 23px;
+  height: 23px;
+}
+.socials a:hover {
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+.footer-main .socials {
+  justify-content: center;
+}
+.socials a[data-live] {
+  position: relative;
+  color: #b42535;
+  background: radial-gradient(circle, #ff293621 0, transparent 70%);
+  border-radius: 50%;
+}
+.socials a[data-live] svg {
+  filter: drop-shadow(0 0 5px #ff263c55);
+}
+.socials a[data-live]::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff414c;
+  box-shadow:
+    0 0 0 1.5px #170e10,
+    0 0 7px #ff354988;
+}
+.home-networks a[data-live]::after {
+  content: attr(data-live);
+  position: absolute;
+  bottom: calc(100% + 2px);
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: #ff9096;
+  padding: 5px 9px;
+  border-radius: 16px;
+  border: 1px solid #ff6a6a4a;
+  background: #190d10f5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms;
+}
+.home-networks a[data-live]:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}

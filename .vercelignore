@@ -1,0 +1,17 @@
+.env*
+.github/
+.next/
+.vercel/
+AGENTS.md
+Social/
+docs/
+entrega/
+node_modules/
+out/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+next-env.d.ts
+public/fonts/autography.*
+public/*.tmp

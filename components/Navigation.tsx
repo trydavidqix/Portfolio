@@ -1,19 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Send, Check, ChevronDown, Menu, X } from "lucide-react";
-import { Logo, Socials } from "./Brand";
+import { ArrowUpRight, Check, ChevronDown, Menu, X } from "lucide-react";
 import { labels, href, t, type PageProps, type Page } from "./data";
 
 type MenuName = "lang" | "mobile";
+const primaryPages = ["", "about", "projects", "media-kit", "partnerships"] as const;
 export function Navigation({ lang, page }: PageProps) {
   const [open, setOpen] = useState<MenuName | null>(null);
+  const [languageSuffix, setLanguageSuffix] = useState("");
   const container = useRef<HTMLElement>(null);
   const tr = t(lang);
   const titles = labels(lang);
-  const universe = tr("Universo", "Universe");
   const button = (menu: MenuName) => ({
-    onClick: () => setOpen((o) => (o === menu ? null : menu)),
+    onClick: () => {
+      if (menu === "lang") {
+        const type = new URLSearchParams(location.search).get("type");
+        const query = page === "contact" && type && /^\d+$/.test(type) ? "?type=" + type : "";
+        setLanguageSuffix(query + location.hash);
+      }
+      setOpen((o) => (o === menu ? null : menu));
+    },
     "aria-expanded": open === menu,
     "aria-controls": menu,
   });
@@ -40,10 +47,14 @@ export function Navigation({ lang, page }: PageProps) {
         setOpen(null);
       }
     };
+    const desktop = window.matchMedia("(min-width: 960px)");
+    const close = () => setOpen(null);
+    desktop.addEventListener("change", close);
     document.addEventListener("keydown", escape);
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("focusin", dismiss);
     return () => {
+      desktop.removeEventListener("change", close);
       document.removeEventListener("keydown", escape);
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("focusin", dismiss);
@@ -51,38 +62,46 @@ export function Navigation({ lang, page }: PageProps) {
   }, [open]);
 
   return (
-    <>
-      <header ref={container} className={page === "" ? "header frame home-nav" : "header frame"}>
-        <Logo lang={lang} />
+    <header ref={container} className="header">
+      <div className="header-inner frame">
         <nav className="desktop-nav" aria-label={tr("Principal", "Main")}>
-          {link("")}
-          {link("about", tr("Sobre", "About"))}
-          {link("projects")}
-          {link("setup", "Setup")}
-          {link("media-kit")}
-          {link("partnerships")}
+          {primaryPages.map((slug) => link(slug, slug === "about" ? tr("Sobre", "About") : titles[slug]))}
         </nav>
         <div className="nav-actions">
           <div className="dropdown">
             <button
               {...button("lang")}
               className="language"
-              aria-label={tr("Idioma, português", "Language, English")}
+              aria-label={tr("PT, idioma português", "EN, language English")}
             >
               {lang.toUpperCase()}
               <ChevronDown size={13} />
             </button>
             <div className="menu-panel lang-panel" id="lang" hidden={open !== "lang"}>
               {(["pt", "en"] as const).map((l) => (
-                <a key={l} href={href(l, page)} hrefLang={l} lang={l} onClick={() => setOpen(null)}>
+                <a
+                  key={l}
+                  href={href(l, page) + languageSuffix}
+                  hrefLang={l}
+                  lang={l}
+                  aria-current={lang === l ? "true" : undefined}
+                  onClick={(event) => {
+                    if (lang === l) event.preventDefault();
+                    setOpen(null);
+                  }}
+                >
                   {l === "pt" ? "Português" : "English"}
                   {lang === l && <Check size={16} />}
                 </a>
               ))}
             </div>
           </div>
-          <a href={href(lang, "contact")} className="btn nav-cta" aria-label={titles.contact}>
-            <span>{titles.contact}</span> <Send size={17} />
+          <a
+            href={page === "contact" ? "#proposal" : href(lang, "contact")}
+            className="btn nav-cta"
+            aria-current={page === "contact" ? "page" : undefined}
+          >
+            <span>{titles.contact}</span> <ArrowUpRight size={17} />
           </a>
           <button
             {...button("mobile")}
@@ -92,26 +111,16 @@ export function Navigation({ lang, page }: PageProps) {
             {open === "mobile" ? <X size={25} /> : <Menu size={25} />}
           </button>
         </div>
-        <div className="mobile-panel" id="mobile" hidden={open !== "mobile"}>
-          <nav aria-label={tr("Navegação", "Navigation")}>
-            {link("")}
-            {link("about")}
-            {link("media-kit")}
-            {link("contact")}
-            <span className="eyebrow">{universe}</span>
-            {link("setup")}
-            {link("projects")}
-            {link("tools")}
-            {link("partnerships")}
-          </nav>
-          <Socials lang={lang} />
-        </div>
-      </header>
-      {page === "" && (
-        <div className="home-networks">
-          <Socials lang={lang} />
-        </div>
-      )}
-    </>
+      </div>
+      <nav
+        className="mobile-panel"
+        id="mobile"
+        hidden={open !== "mobile"}
+        aria-label={tr("Principal", "Main")}
+      >
+        {primaryPages.map((slug) => link(slug))}
+        {link("setup")}
+      </nav>
+    </header>
   );
 }
