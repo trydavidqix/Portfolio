@@ -1,68 +1,78 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { connect } from "./metricool.mjs";
 import { renew } from "./metricool-session.mjs";
-import { dayOffset, lastCompleteDay } from "../components/channel-data.ts";
+import { dayOffset, isReport, lastCompleteDay, trackedChannels } from "../components/channel-data.ts";
 
-const metrics = ["YTEV02", "TKEV02", "FBEV49", "IGEV05"];
-const through = lastCompleteDay();
-const from = dayOffset(through, -29) + "T00:00:00+00:00";
-const to = through + "T23:59:59+00:00";
+const metrics = { YouTube: "YTEV02", TikTok: "TKEV02", Facebook: "FBEV49", Instagram: "IGEV05" };
+const zone = "Europe/Lisbon";
+const offset = new Intl.DateTimeFormat("en", { timeZone: zone, timeZoneName: "longOffset" });
 
-try {
+// Use the offset of each endpoint, including windows crossing a clock change.
+export function range(through) {
+  function local(day, time) {
+    const instant = new Date(day + "T" + time + "Z");
+    const gmt = offset.formatToParts(instant).find((part) => part.type === "timeZoneName").value;
+    return day + "T" + time + (gmt === "GMT" ? "+00:00" : gmt.slice(3));
+  }
+  return { from: local(dayOffset(through, -29), "00:00:00"), to: local(through, "23:59:59") };
+}
+
+export function summarize({ headers, rows }, through) {
+  const columns = headers[0].columns;
+  const position = (name) => {
+    const index = columns.indexOf(name);
+    if (index < 0 || columns.lastIndexOf(name) !== index) throw Error("Coluna ausente ou repetida");
+    return index;
+  };
+  const date = position("evdate");
+  const days = new Set(Array.from({ length: 30 }, (_, i) => dayOffset(through, -i).replaceAll("-", "")));
+  for (const row of rows) {
+    if (row.length !== columns.length || !days.delete(row[date])) throw Error("Período inválido");
+  }
+  if (days.size) throw Error("Período incompleto");
+
+  const views = {};
+  for (const channel of trackedChannels) {
+    const index = position(metrics[channel]);
+    // Metricool returns sparse daily series. Never turn a missing channel into zero.
+    const counts = rows.map((row) => row[index]).filter((count) => count !== null);
+    if (!counts.length) throw Error("Canal sem dados");
+    if (
+      !counts.every((n) => (typeof n === "string" && /^\d+$/.test(n)) || (Number.isSafeInteger(n) && n >= 0))
+    )
+      throw Error("Contagem inválida");
+    views[channel] = counts.reduce((sum, n) => sum + Number(n), 0);
+  }
+  const report = { through, views };
+  if (!isReport(report)) throw Error("Relatório inválido");
+  return report;
+}
+
+async function readReport() {
+  const through = lastCompleteDay();
   const mcp = await connect(await renew());
   const settings = await mcp.call("getBrandSettings", {});
-  const brand = settings.data.find((x) => x.label.toLowerCase() === "davidwilliamdot");
-  if (!brand) throw Error("Marca não confirmada");
-  const report = await mcp.call("getAnalyticsDataByMetrics", {
-    brandId: String(brand.id),
-    from,
-    to,
-    metrics,
-  });
-  const key = Object.keys(report).find(
-    (k) => /^[a-zA-Z]{2,30}$/.test(k) && Array.isArray(report[k]) && report[k][0]?.columns,
-  );
-  const columns = report[key][0].columns;
-  console.log(
-    "Formato do período",
-    from,
-    to,
-    key,
-    columns.map((k) => (/^[A-Za-z0-9_]{2,26}$/.test(k) ? k : "?")),
-  );
-  for (const [index, col] of columns.entries()) {
-    const data = report.rows.map((r) => r[index]);
-    if (metrics.includes(col)) {
-      const sum = data.reduce((a, b) => a + (Number(b) || 0), 0);
-      console.log(
-        "Verifica",
-        col,
-        "presentes",
-        data.filter((x) => x != null).length,
-        "zeros",
-        data.filter((x) => x === 0).length,
-        "tipo",
-        typeof data.find((x) => x != null),
-        "total",
-        sum,
-      );
-    } else {
-      console.log(
-        "Formato das datas",
-        data.length,
-        new Set(data).size,
-        typeof data[0],
-        String(data.at(0))
-          .replace(/[^\dZ:+T.\- ]/g, "?")
-          .slice(0, 32),
-        String(data.at(-1))
-          .replace(/[^\dZ:+T.\- ]/g, "?")
-          .slice(0, 32),
-      );
-    }
+  const matches = settings.data.filter((b) => b.label.toLowerCase() === "davidwilliamdot");
+  if (matches.length !== 1 || !Number.isSafeInteger(matches[0].id)) throw Error("Marca não confirmada");
+  const query = { brandId: String(matches[0].id), ...range(through) };
+  const result = await mcp.call("getAnalyticsDataByMetrics", { ...query, metrics: Object.values(metrics) });
+  const report = summarize(result, through);
+  console.log("Relatório", JSON.stringify(report));
+  writeFileSync(join(process.env.RUNNER_TEMP, "views.json"), JSON.stringify(report, null, 2) + "\n");
+}
+
+if (import.meta.main) {
+  try {
+    await readReport();
+  } catch (error) {
+    // Never print server responses, account data or OAuth credentials.
+    const known =
+      /^(OAuth \d{3}|MCP [\w/]+ HTTP \d{3}|Falha na leitura get\w+|Marca não confirmada|Período (incompleto|inválido)|Canal sem dados|Contagem inválida|Relatório inválido|Coluna ausente ou repetida)$/;
+    console.error(
+      "Recusado",
+      known.test(error.message) ? error.message : "Não foi possível confirmar os quatro totais.",
+    );
+    process.exitCode = 1;
   }
-} catch (error) {
-  console.error(
-    /^(MCP |OAuth |Falha na leitura |Marca não confirmada)/.test(error.message) ? error.message : error.name,
-  );
-  process.exitCode = 1;
 }
