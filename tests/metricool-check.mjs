@@ -10,7 +10,7 @@ const through = lastCompleteDay();
 const sample = () => ({
   headers: [{ columns: ["TKEV02", "evdate", "IGEV05", "FBEV49", "YTEV02"] }],
   rows: Array.from({ length: 30 }, (_, i) => [
-    i % 2 ? "5" : null,
+    i % 2 ? "5.00" : null,
     dayOffset(through, -i).replaceAll("-", ""),
     "0",
     i,

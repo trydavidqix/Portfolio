@@ -39,9 +39,22 @@ export function summarize({ headers, rows }, through) {
     const counts = rows.map((row) => row[index]).filter((count) => count !== null);
     if (!counts.length) throw Error("Canal sem dados");
     if (
-      !counts.every((n) => (typeof n === "string" && /^\d+$/.test(n)) || (Number.isSafeInteger(n) && n >= 0))
-    )
+      !counts.every(
+        (n) => (typeof n === "string" && /^\d+(?:\.0+)?$/.test(n)) || (Number.isSafeInteger(n) && n >= 0),
+      )
+    ) {
+      console.error("Recusado", channel, "formato inesperado", [
+        ...new Set(
+          counts.map((n) =>
+            String(n)
+              .slice(0, 20)
+              .replace(/\d+/g, "N")
+              .replace(/[^N.,+-]/g, "?"),
+          ),
+        ),
+      ]);
       throw Error("Contagem inválida");
+    }
     views[channel] = counts.reduce((sum, n) => sum + Number(n), 0);
   }
   const report = { through, views };
