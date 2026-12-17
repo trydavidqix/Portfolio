@@ -7,12 +7,16 @@ import { labels, href, t, type PageProps, type Page } from "./data";
 type MenuName = "lang" | "mobile";
 const primaryPages = ["", "about", "projects", "media-kit", "partnerships"] as const;
 export function Navigation({ lang, page }: PageProps) {
+  const [ready, setReady] = useState(false);
   const [open, setOpen] = useState<MenuName | null>(null);
   const [languageSuffix, setLanguageSuffix] = useState("");
   const container = useRef<HTMLElement>(null);
   const tr = t(lang);
   const titles = labels(lang);
+  // The static HTML may appear before React attaches the menu handlers.
+  useEffect(() => setReady(true), []);
   const button = (menu: MenuName) => ({
+    disabled: !ready,
     onClick: () => {
       if (menu === "lang") {
         const type = new URLSearchParams(location.search).get("type");

@@ -98,6 +98,27 @@ test("mobile About page has no category cards", async ({ page }) => {
   await expect(page.locator("#universo, main .worlds, main .world")).toHaveCount(0);
 });
 
+test("the selector becomes interactive when its handlers are ready", async ({ page }) => {
+  let resume!: () => void;
+  const scripts = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await scripts;
+    await route.continue();
+  });
+  const load = page.goto("/pt/", { waitUntil: "load" });
+  const button = page.locator(".language");
+  try {
+    await expect(button).toBeDisabled();
+  } finally {
+    resume();
+  }
+  await load;
+  await button.click();
+  await expect(page.locator("#lang a[lang=en]")).toBeVisible();
+});
+
 test("English is the default and the language selector preserves the active page", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const slug of pages) {
