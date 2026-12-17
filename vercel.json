@@ -4,6 +4,12 @@
   "buildCommand": "npm run build",
   "outputDirectory": "out",
   "trailingSlash": true,
+  "functions": {
+    "api/forward-proposal.ts": {
+      "maxDuration": 240,
+      "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "portfolio-proposals" }]
+    }
+  },
   "redirects": [
     { "source": "/en/", "destination": "/", "permanent": true },
     {

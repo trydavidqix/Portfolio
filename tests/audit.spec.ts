@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type axe from "axe-core";
+import { fileURLToPath } from "node:url";
 import { href, offers, pages } from "../components/data";
 
 async function checkAccessibility(page: Page) {
@@ -15,7 +16,7 @@ async function checkAccessibility(page: Page) {
 test("all routes have unique metadata, valid targets and accessible content", async ({ page }) => {
   const titles = new Set<string>();
   const descriptions = new Set<string>();
-  await page.addInitScript({ path: require.resolve("axe-core/axe.min.js") });
+  await page.addInitScript({ path: fileURLToPath(import.meta.resolve("axe-core/axe.min.js")) });
   for (const lang of ["pt", "en"] as const) {
     for (const slug of pages) {
       const path = href(lang, slug);
@@ -50,7 +51,7 @@ test("mobile navigation has one contact link, returns focus and closes across br
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.addInitScript({ path: require.resolve("axe-core/axe.min.js") });
+  await page.addInitScript({ path: fileURLToPath(import.meta.resolve("axe-core/axe.min.js")) });
   await page.goto("/");
   const menu = page.locator(".menu-button");
   await menu.press("Enter");

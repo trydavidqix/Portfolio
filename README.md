@@ -48,9 +48,11 @@ O acesso inicial e a chave de cifragem ficam em um segredo do GitHub Actions. A 
 
 ## Contato
 
-As oito opções de parceria e o link para outras ideias levam ao formulário comercial. A troca de idioma mantém o formato escolhido por meio de um índice numérico na URL. O botão Enviar proposta faz um [POST assíncrono para o FormSubmit](https://formsubmit.co/ajax-documentation) sem abrir o aplicativo de e-mail. O destino usa o [identificador público de formulário](https://formsubmit.co/documentation) `contactFormId` em [components/data.ts](components/data.ts). O campo `email` contém o endereço de resposta do visitante. O serviço externo recebe os campos preenchidos. A página só mostra sucesso após confirmação positiva e preserva os campos se a confirmação falhar. Não há reenvio automático.
+As oito opções de parceria e o link para outras ideias levam ao formulário comercial. O seletor de idioma mantém o formato escolhido. Na Vercel, a página envia os dados para [a API do site](api/proposals.ts). Ela valida o domínio e os campos e responde com HTTP 202 somente após a aceitação pela [fila da Vercel](https://vercel.com/docs/queues). A tela confirma o recebimento pelo site. Se a conexão cair, os dados continuam no formulário. Propostas idênticas têm a mesma chave de deduplicação por 24 horas.
 
-A ativação foi feita para a prévia em `http://127.0.0.1:4173/`. Ao publicar em outro domínio ou alterar o destinatário, envie uma proposta de teste pelo novo endereço, confirme a [ativação do FormSubmit](https://formsubmit.co/help) se solicitada e confira o recebimento, inclusive no spam. Os testes automatizados simulam as respostas e não enviam mensagens reais.
+O [consumidor privado](api/forward-proposal.ts) encaminha os dados ao [FormSubmit](https://formsubmit.co/ajax-documentation). O endereço de resposta é o do visitante. Em caso de falha, a fila tenta novamente com intervalos crescentes durante a retenção de 24 horas. Consulte os logs por identificador da mensagem. Se o provedor enviar o e-mail e perder a resposta, uma nova tentativa pode gerar duplicata. A confirmação do provedor também não garante classificação na caixa de entrada.
+
+Uma exportação local sem as funções mantém o envio direto ao FormSubmit. Para testar a interface com a fila simulada, defina `CONTACT_QUEUE=1` tanto no build quanto nos testes. Os testes automatizados interceptam as solicitações e não enviam e-mails. Se o domínio mudar, atualize a origem em [server/proposals.ts](server/proposals.ts), confirme a [ativação do FormSubmit](https://formsubmit.co/help) e confira a regra de recebimento do Gmail.
 
 ## Verificação
 

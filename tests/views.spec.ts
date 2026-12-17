@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { dayOffset, isReport } from "../components/channel-data";
-import initial from "../public/channel-views.json";
+import initial from "../public/channel-views.json" with { type: "json" };
 
 test("only complete reports with valid dates and integer totals are accepted", () => {
   expect(isReport(initial)).toBe(true);

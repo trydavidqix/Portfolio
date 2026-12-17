@@ -213,9 +213,14 @@ test("all social icons link to the creator’s profiles", async ({ page }) => {
   }
 });
 
-const submissionUrl = "https://formsubmit.co/ajax/" + contactFormId;
+const queued = process.env.CONTACT_QUEUE === "1" ||
+  process.env.PREVIEW_URL?.startsWith("https://davidwilliamdot.vercel.app");
+const contactEndpoints = /^(https:\/\/formsubmit\.co\/.*|https?:\/\/[^/]+\/api\/proposals\/)$/;
+const receipt = queued
+  ? { status: 202, json: { queued: true } }
+  : { status: 200, json: { success: "true", message: "Thanks!" } };
 
-test("proposal goes directly to the contact form service once in both languages", async ({ page }) => {
+test("proposal is accepted only once in both languages", async ({ page }) => {
   await page.clock.install();
   for (const [prefix, width] of [
     ["/", 320],
@@ -227,14 +232,16 @@ test("proposal goes directly to the contact form service once in both languages"
     const pending = new Promise<void>((resolve) => {
       release = resolve;
     });
-    await page.route("https://formsubmit.co/**", async (route) => {
+    await page.route(contactEndpoints, async (route) => {
       const req = route.request();
-      expect(req.url()).toBe(submissionUrl);
+      expect(req.url()).toBe(queued
+        ? new URL("/api/proposals/", page.url()).href
+        : "https://formsubmit.co/ajax/" + contactFormId);
       expect(req.method()).toBe("POST");
       submissions.push(req.postDataJSON());
       await pending;
       await route.fulfill({
-        json: { success: "true", message: "Thanks!" },
+        ...receipt,
         headers: { "Access-Control-Allow-Origin": "*" },
       });
     });
@@ -258,7 +265,13 @@ test("proposal goes directly to the contact form service once in both languages"
     await expect(page.locator(".receipt")).toBeVisible();
     expect(submissions).toHaveLength(1);
     const data = submissions[0];
-    expect(data._subject).toContain("Unboxing • Café & Sol + TV");
+    if (queued) {
+      expect(data.company).toBe("Café & Sol + TV");
+      expect(data.type).toBe("Unboxing");
+      expect(data).not.toHaveProperty("_subject");
+    } else {
+      expect(data._subject).toContain("Unboxing • Café & Sol + TV");
+    }
     expect(data.message).toBe(proposal);
     expect(data.email).toBe("name+test@example.com");
     expect(data).not.toHaveProperty("_cc");
@@ -266,13 +279,13 @@ test("proposal goes directly to the contact form service once in both languages"
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.locator(".receipt button").click();
     await expect(form.locator("[name=company]")).toHaveValue("");
-    await page.unroute("https://formsubmit.co/**");
+    await page.unroute(contactEndpoints);
   }
 });
 
 test("rejected, unconfirmed and offline proposals keep all fields for retry", async ({ page }) => {
   const attempts: Record<string, string>[] = [];
-  await page.route("https://formsubmit.co/**", async (route) => {
+  await page.route(contactEndpoints, async (route) => {
     attempts.push(route.request().postDataJSON());
     if (attempts.length === 1) return route.abort();
     const headers = { "Access-Control-Allow-Origin": "*" };
@@ -280,7 +293,7 @@ test("rejected, unconfirmed and offline proposals keep all fields for retry", as
     if (attempts.length === 3) return route.fulfill({ headers, json: { success: "false" } });
     if (attempts.length === 4)
       return route.fulfill({ headers, json: { success: "true", message: "Activate your form" } });
-    await route.fulfill({ headers, json: { success: true } });
+    await route.fulfill({ headers, ...receipt });
   });
   await page.goto("/pt/partnerships/");
   await page.locator(".offer-grid a").nth(2).click();
@@ -303,9 +316,9 @@ test("rejected, unconfirmed and offline proposals keep all fields for retry", as
     await expect(send).toBeEnabled();
   }
   await send.click();
-  await expect(page.locator(".receipt h2")).toContainText("Proposta enviada");
+  await expect(page.locator(".receipt h2")).toContainText(queued ? "Proposta recebida" : "Proposta enviada");
   expect(attempts).toHaveLength(5);
-  expect(attempts[4]["Orçamento"]).toBe("500 €");
+  expect(attempts[4][queued ? "budget" : "Orçamento"]).toBe("500 €");
 });
 
 test("desktop hero, menus, projects and footer", async ({ browser }) => {

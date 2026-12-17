@@ -7,6 +7,8 @@ export const href = (lang: Language, page: Page = "") =>
 // Public form identifier issued by FormSubmit for this portfolio.
 export const contactFormId = "141d90110744b72f300254e2f69db645";
 
+export const formSubmitUrl = "https://formsubmit.co/ajax/" + contactFormId;
+
 export const channels = {
   Instagram: "https://www.instagram.com/davidwilliamdot/",
   YouTube: "https://www.youtube.com/@Davidwilliamdot",

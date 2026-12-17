@@ -2,39 +2,37 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, ChevronDown, Send } from "lucide-react";
-import { contactFormId, offers, t, type LocaleProps } from "./data";
+import { contactFormId, formSubmitUrl, offers, t, type LocaleProps } from "./data";
+import { acceptedByProvider, mailFields } from "./proposal";
 
-const provider = "https://formsubmit.co";
+const queued = process.env.CONTACT_QUEUE === "1";
 type Delivery = "ready" | "sending" | "waiting" | "sent" | "error" | "unconfirmed";
 
 async function sendProposal(form: HTMLFormElement) {
   const values = new FormData(form);
   const field = (name: string) => String(values.get(name) ?? "").trim();
-  const body: Record<string, string> = {
-    name: field("company"),
+  const proposal = {
+    company: field("company"),
     email: field("email"),
-    formato: field("type"),
+    type: field("type"),
+    budget: field("budget"),
     message: field("message"),
-    _subject: "Parceria • " + field("type") + " • " + field("company"),
-    _template: "table",
-    _honey: field("_honey"),
   };
-  if (field("budget")) body["Orçamento"] = field("budget");
-
-  const response = await fetch(provider + "/ajax/" + contactFormId, {
+  const body = queued ? proposal : mailFields(proposal);
+  const response = await fetch(queued ? "/api/proposals/" : formSubmitUrl, {
     method: "POST",
-    body: JSON.stringify(body),
+    body: JSON.stringify({ ...body, _honey: field("_honey") }),
     headers: { Accept: "application/json", "Content-Type": "application/json" },
     credentials: "omit",
     keepalive: true,
-    signal: AbortSignal.timeout(150000),
+    signal: AbortSignal.timeout(queued ? 20000 : 150000),
   });
   if (response.status >= 500) return "unconfirmed";
   if (!response.ok) return "error";
   const result = await response.json();
-  const accepted =
-    (result?.success === "true" || result?.success === true) &&
-    !/activate|activation|confirm your email/i.test(result.message);
+  const accepted = queued
+    ? response.status === 202 && result?.queued === true
+    : acceptedByProvider(result);
   return accepted ? "sent" : "error";
 }
 
@@ -78,7 +76,7 @@ export function Brief({ lang }: LocaleProps) {
       <div id="proposal" className="brief receipt" role="status">
         <Check size={30} aria-hidden="true" />
         <h2 tabIndex={-1} ref={success}>
-          {tr("Proposta enviada", "Proposal sent")}
+          {queued ? tr("Proposta recebida", "Proposal received") : tr("Proposta enviada", "Proposal sent")}
           <b>.</b>
         </h2>
         <p>
@@ -96,7 +94,7 @@ export function Brief({ lang }: LocaleProps) {
 
   return (
     <div id="proposal" className="brief">
-      <form method="post" action={provider + "/" + contactFormId} onSubmit={submit} aria-busy={sending}>
+      <form method="post" action={"https://formsubmit.co/" + contactFormId} onSubmit={submit} aria-busy={sending}>
         <input type="text" name="_honey" tabIndex={-1} autoComplete="off" hidden />
         <input type="hidden" name="_subject" value="Proposta de parceria • David William" />
         <label>
@@ -177,7 +175,10 @@ export function Brief({ lang }: LocaleProps) {
         )}
         {delivery === "unconfirmed" && (
           <p role="alert">
-            {tr(
+            {queued ? tr(
+              "Não foi possível confirmar o envio. Seus dados continuam aqui. Tente de novo com os mesmos dados.",
+              "We couldn't confirm receipt. Your details are still here. Please retry with the same details.",
+            ) : tr(
               "Não foi possível confirmar o envio. A proposta pode ter chegado. Antes de reenviar, fale comigo pelo Instagram.",
               "Delivery could not be confirmed. Your proposal may have arrived. Please check with me on Instagram before sending it again.",
             )}
