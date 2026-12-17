@@ -43,7 +43,7 @@ test("the rail changes in place, links only to approved channels and resets on s
   await page.route("**/live-status.json", (route) =>
     route.fulfill({ json: { networks: live, updatedAt: Date.now() } }),
   );
-  await page.goto("/");
+  await page.goto("/pt/");
   const rail = page.locator(".home-networks");
   const links = rail.locator("a[data-live]");
   const youtube = rail.locator('[data-network="YouTube"]');
@@ -74,7 +74,7 @@ test("a stale or unavailable signal cannot leave a permanent badge", async ({ pa
       ? route.fulfill({ json: { networks: ["Kick"], updatedAt: Date.now() - 23000 } })
       : route.abort();
   });
-  await page.goto("/en/about/");
+  await page.goto("/about/");
   const link = page.locator('footer [data-network="Kick"]');
   await expect(link).toHaveAccessibleName("Kick · Live now");
   await expect(link).toHaveAccessibleName("Kick", { timeout: 5000 });

@@ -34,7 +34,7 @@ test("media kit refreshes without a reload and keeps verified totals on bad or o
     const report = responses[attempts++];
     return report ? route.fulfill({ json: report }) : route.fulfill({ status: 503, body: "unavailable" });
   });
-  await page.goto("/media-kit/");
+  await page.goto("/pt/media-kit/");
   await expect.poll(() => attempts).toBe(1);
   const numbers = page.locator(".stats strong");
   await expect(numbers.first()).toHaveText(initial.views.YouTube.toLocaleString("pt-BR"));
@@ -61,7 +61,7 @@ test("English media kit checks for a newer report on return and skips hidden tab
       },
     });
   });
-  await page.goto("/en/media-kit/");
+  await page.goto("/media-kit/");
   const youtube = page.locator(".stats strong").first();
   await expect(youtube).toHaveText("10,101");
   await expect(page.locator(".source")).toContainText("30 days");
@@ -92,7 +92,7 @@ test("public feed omits referrers and the previous reading survives offline relo
       return route.abort();
     },
   );
-  await page.goto("/media-kit/");
+  await page.goto("/pt/media-kit/");
   const youtube = page.locator(".stats strong").first();
   await expect(youtube).toHaveText("78.901");
   await page.reload();

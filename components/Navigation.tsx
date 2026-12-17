@@ -78,7 +78,7 @@ export function Navigation({ lang, page }: PageProps) {
               <ChevronDown size={13} />
             </button>
             <div className="menu-panel lang-panel" id="lang" hidden={open !== "lang"}>
-              {(["pt", "en"] as const).map((l) => (
+              {(["en", "pt"] as const).map((l) => (
                 <a
                   key={l}
                   href={href(l, page) + languageSuffix}

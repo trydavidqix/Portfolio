@@ -197,15 +197,18 @@ function Proposals({ lang }: LocaleProps) {
 function ContactLinks() {
   return (
     <div className="contact-links">
-      <a
-        href={channels.Instagram}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Instagram @davidwilliamdot"
-      >
-        <NetworkIcon network="Instagram" />
-        @davidwilliamdot
-      </a>
+      {(["Instagram", "TikTok"] as const).map((network) => (
+        <a
+          key={network}
+          href={channels[network]}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={network}
+          title={network}
+        >
+          <NetworkIcon network={network} />
+        </a>
+      ))}
     </div>
   );
 }
@@ -251,8 +254,8 @@ function Inside({ lang, page }: PageProps) {
             </h1>
             <p className="lead">
               {tr(
-                "Tem uma ideia para uma campanha? Envie sua proposta por aqui ou fale comigo pelo Instagram.",
-                "Have a campaign idea? Send your proposal here or reach me on Instagram.",
+                "Tem uma ideia para uma campanha? Envie sua proposta por aqui ou fale comigo pelo Instagram ou TikTok.",
+                "Have a campaign idea? Send your proposal here or reach me on Instagram or TikTok.",
               )}
             </p>
             <ContactLinks />

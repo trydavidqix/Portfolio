@@ -2,7 +2,7 @@ export type Language = "pt" | "en";
 export type LocaleProps = { lang: Language };
 export const t = (lang: Language) => (pt: string, en: string) => (lang === "pt" ? pt : en);
 export const href = (lang: Language, page: Page = "") =>
-  (lang === "pt" ? "/" : "/en/") + (page ? page + "/" : "");
+  (lang === "pt" ? "/pt/" : "/") + (page ? page + "/" : "");
 
 // Public form identifier issued by FormSubmit for this portfolio.
 export const contactFormId = "141d90110744b72f300254e2f69db645";

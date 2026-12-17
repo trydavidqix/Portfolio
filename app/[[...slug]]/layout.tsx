@@ -17,7 +17,7 @@ const signatureFont = ["autography.woff2", "autography.otf"].find((file) =>
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return pages.flatMap((page) => [{ slug: page ? [page] : [] }, { slug: page ? ["en", page] : ["en"] }]);
+  return pages.flatMap((page) => [{ slug: page ? [page] : [] }, { slug: page ? ["pt", page] : ["pt"] }]);
 }
 
 export async function generateMetadata(props: RouteProps): Promise<Metadata> {
@@ -77,11 +77,13 @@ export async function generateMetadata(props: RouteProps): Promise<Metadata> {
 }
 
 export default async function Layout(props: RouteProps & { children: ReactNode }) {
-  const { lang } = await resolveRoute(props);
+  const { lang, page } = await resolveRoute(props);
+  const showSignature = page === "" || page === "about" || page === "media-kit";
   return (
     <html lang={lang === "pt" ? "pt-BR" : "en"}>
-      {signatureFont && (
+      {showSignature && signatureFont && (
         <head>
+          <link rel="preload" href={"/fonts/" + signatureFont} as="font" crossOrigin="anonymous" />
           <style>{`@font-face { font-family: Autography; src: url("/fonts/${signatureFont}"); font-display: swap; }`}</style>
         </head>
       )}

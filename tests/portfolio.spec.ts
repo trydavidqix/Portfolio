@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { pages, href, contactFormId } from "../components/data";
 
 test("Removed pages are unavailable in both languages", async ({ request }) => {
-  for (const path of ["/live/", "/en/live/", "/desk/", "/en/desk/", "/tools/", "/en/tools/"]) {
+  for (const path of ["/live/", "/pt/live/", "/desk/", "/pt/desk/", "/tools/", "/pt/tools/"]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(404);
   }
@@ -27,6 +27,7 @@ test("all pages fit narrow screens with working internal links", async ({ page, 
     await expect(page.locator('a:is([href$="/live/"], [href$="/desk/"], [href$="/tools/"])')).toHaveCount(0);
     await expect(page.getByText(/Salvar em PDF|Save as PDF|DW AI Hub|Setup 3D|3D setup/i)).toHaveCount(0);
     await expect(page.locator("footer .fine button, .motion-switch, .nitro-enable")).toHaveCount(0);
+    await expect(page.getByText(/@davidwilliamdot/i)).toHaveCount(0);
     await expect(page.getByText("DW", { exact: true })).toHaveCount(0);
     await expect(page.locator("main h1")).toHaveCount(1);
     expect(await page.content(), path).not.toMatch(/mailto:|@gmail\.com/i);
@@ -59,7 +60,7 @@ test("the signature fits the cover and both profile headings", async ({ page }) 
     [1440, 900],
   ]) {
     await page.setViewportSize({ width, height });
-    for (const path of ["/", "/about/", "/media-kit/"]) {
+    for (const path of ["/", "/about/", "/media-kit/", "/pt/", "/pt/about/", "/pt/media-kit/"]) {
       await page.goto(path);
       const name = page.locator("main .signature");
       await expect(name).toHaveText("David William");
@@ -67,7 +68,16 @@ test("the signature fits the cover and both profile headings", async ({ page }) 
       await expect(name).toHaveCSS("font-family", /Autography/);
       await page.evaluate(() => document.fonts.ready);
       expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-      if (path === "/") {
+      if (
+        process.env.PREVIEW_URL ||
+        (await page.locator("head style").filter({ hasText: "Autography" }).count())
+      ) {
+        const loaded = await page.evaluate(() =>
+          Array.from(document.fonts).some((f) => f.family === "Autography" && f.status === "loaded"),
+        );
+        expect(loaded, path).toBe(true);
+      }
+      if (path === "/" || path === "/pt/") {
         const identity = await name.locator("..").boundingBox();
         const title = await page.locator("#cover-title").boundingBox();
         expect(identity!.y + identity!.height).toBeLessThan(title!.y);
@@ -89,25 +99,25 @@ test("mobile About page has no category cards", async ({ page }) => {
 
 test("direct gaming URL, language and video links", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/gaming/");
+  await page.goto("/pt/gaming/");
   await expect(page.locator("h1")).toHaveText("Gaming Arena.");
   await page.locator(".language").click();
   await page.locator("#lang a[lang=en]").click();
-  await expect(page).toHaveURL(/\/en\/gaming\/?$/);
+  await expect(page).toHaveURL(/\/gaming\/?$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
   await expect(page.locator(".clip")).toHaveCount(3);
   await expect(page.locator(".clip").first()).toHaveAttribute("href", /instagram/);
   await expect(page.locator(".clip").first()).toContainText("One night in Vice City");
   await page.getByRole("button", { name: "Open menu" }).click();
-  await page.locator("#mobile a[href='/en/']").click();
-  await expect(page).toHaveURL(/\/en\/?$/);
+  await page.locator("#mobile a[href='/']").click();
+  await expect(page).toHaveURL("/");
   await expect(page.locator("main h1")).toHaveText("UGC Creator Portfolio");
 });
 
 for (const [path, width] of [
   ["/projects/", 390],
-  ["/en/projects/", 1366],
+  ["/pt/projects/", 1366],
 ] as const) {
   test("GitHub portfolio links and project icons on " + path, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -158,7 +168,7 @@ test("all social icons link to the creator’s profiles", async ({ page }) => {
   await page.route("**/live-status.json", (route) =>
     route.fulfill({ json: { networks: [], updatedAt: Date.now() } }),
   );
-  for (const prefix of ["/", "/en/"]) {
+  for (const prefix of ["/", "/pt/"]) {
     await page.goto(prefix);
     for (const [network, url] of Object.entries(links)) {
       const selector = 'a[data-network="' + network + '"]';
@@ -167,9 +177,17 @@ test("all social icons link to the creator’s profiles", async ({ page }) => {
         await expect(page.locator(section).locator(selector)).toHaveAttribute("href", url);
       }
     }
-    await page.goto(prefix + "media-kit/");
-    await expect(page.locator(".contact-links a")).toHaveCount(1);
-    await expect(page.locator(".contact-links a")).toHaveAttribute("href", links.Instagram);
+    for (const slug of ["contact/", "media-kit/"]) {
+      await page.goto(prefix + slug);
+      const contact = page.locator(".contact-links");
+      await expect(contact).toHaveText("");
+      await expect(contact.locator("a svg")).toHaveCount(2);
+      for (const network of ["Instagram", "TikTok"] as const) {
+        const icon = contact.getByRole("link", { name: network, exact: true });
+        await expect(icon).toHaveAttribute("href", links[network]);
+        await expect(icon).toHaveAttribute("target", "_blank");
+      }
+    }
     expect(
       await page.locator(".stats a").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href"))),
     ).toEqual([links.YouTube, links.TikTok, links.Facebook, links.Instagram]);
@@ -182,7 +200,7 @@ test("proposal goes directly to the contact form service once in both languages"
   await page.clock.install();
   for (const [prefix, width] of [
     ["/", 320],
-    ["/en/", 1366],
+    ["/pt/", 1366],
   ] as const) {
     await page.setViewportSize({ width, height: 800 });
     const submissions: Record<string, string>[] = [];
@@ -245,7 +263,7 @@ test("rejected, unconfirmed and offline proposals keep all fields for retry", as
       return route.fulfill({ headers, json: { success: "true", message: "Activate your form" } });
     await route.fulfill({ headers, json: { success: true } });
   });
-  await page.goto("/partnerships/");
+  await page.goto("/pt/partnerships/");
   await page.locator(".offer-grid a").nth(2).click();
   await expect(page.locator("select")).toHaveValue("Unboxing");
   await page.locator("[name=company]").fill("Studio exemplo");
@@ -276,7 +294,7 @@ test("desktop hero, menus, projects and footer", async ({ browser }) => {
     viewport: { width: 1366, height: 768 },
     reducedMotion: "no-preference",
   });
-  await page.goto("/");
+  await page.goto("/pt/");
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("main h1")).toHaveText("UGC Creator Portfólio");
   await page.locator("[aria-controls=lang]").click();
@@ -284,7 +302,7 @@ test("desktop hero, menus, projects and footer", async ({ browser }) => {
   await page.keyboard.press("Escape");
   await expect(page.locator("#lang")).toBeHidden();
 
-  await page.locator(".desktop-nav a[href='/projects/']").click();
+  await page.locator(".desktop-nav a[href='/pt/projects/']").click();
   await expect(page).toHaveURL(/\/projects\/?$/);
   await expect(page.locator("main article p")).toHaveText([
     "Grave em horizontal e vertical simultaneamente no iPhone. Uma única gravação, dois formatos sincronizados para YouTube, TikTok, Reels e Shorts.",

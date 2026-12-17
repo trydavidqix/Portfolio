@@ -1,22 +1,20 @@
 .contact-links {
-  margin-top: 22px;
+  display: flex;
+  gap: 4px;
+  margin: 16px 0 0 -11px;
 }
 .contact-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  gap: 9px;
-  font-size: clamp(14px, 1.15vw, 18px);
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-  overflow-wrap: anywhere;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  transition:
+    color 0.2s,
+    transform 0.2s;
 }
-.contact-links svg {
-  width: 18px;
-  height: 18px;
-}
-.contact-links a:hover {
+.contact-links a:is(:hover, :focus-visible) {
   color: var(--accent);
+  transform: translateY(-2px);
 }
 .brief {
   padding: clamp(20px, 3.4vw, 60px);

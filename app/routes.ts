@@ -4,6 +4,6 @@ export type RouteProps = { params: Promise<{ slug?: string[] }> };
 
 export async function resolveRoute({ params }: RouteProps): Promise<PageProps> {
   const { slug = [] } = await params;
-  const en = slug[0] === "en";
-  return { lang: en ? "en" : "pt", page: (slug[en ? 1 : 0] || "") as Page };
+  const pt = slug[0] === "pt";
+  return { lang: pt ? "pt" : "en", page: (slug[pt ? 1 : 0] || "") as Page };
 }

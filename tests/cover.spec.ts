@@ -3,7 +3,7 @@ import { expect, test, type Locator } from "@playwright/test";
 test("the cover cycles through the portraits and setup and links to the selected destination", async ({
   page,
 }) => {
-  await page.goto("/en/");
+  await page.goto("/");
   const gallery = page.getByRole("group", { name: "Cover photos" });
   const previous = gallery.getByRole("button", { name: "Previous photo" });
   const next = gallery.getByRole("button", { name: "Next photo" });
@@ -14,15 +14,15 @@ test("the cover cycles through the portraits and setup and links to the selected
   await expect(photos.last()).toHaveAttribute("src", "/images/david-trilha.webp");
   await next.click();
   await next.press("Enter");
-  await expect(gallery.getByRole("link", { name: "View Nitro" })).toHaveAttribute("href", "/en/setup/");
+  await expect(gallery.getByRole("link", { name: "View Nitro" })).toHaveAttribute("href", "/setup/");
   await gallery.getByRole("link", { name: "Explore my setup" }).click();
-  await expect(page).toHaveURL(/\/en\/setup\/$/);
+  await expect(page).toHaveURL(/\/setup\/$/);
 });
 
 test("personal portraits load on the home and about pages in both languages", async ({ page }) => {
   for (const [home, width] of [
-    ["/", 390],
-    ["/en/", 1440],
+    ["/pt/", 390],
+    ["/", 1440],
   ] as const) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto(home);
@@ -66,7 +66,7 @@ test.describe("touch cover", () => {
   test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
 
   test("a vertical swipe on the photos scrolls the page", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/pt/");
     const gallery = page.getByRole("group", { name: "Galeria de capa" });
     const photo = gallery.locator("img").first();
     await swipe(photo, "up");
@@ -75,12 +75,12 @@ test.describe("touch cover", () => {
   });
 
   test("a swipe changes the photos without opening the links", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/pt/");
     const gallery = page.getByRole("group", { name: "Galeria de capa" });
     await expect(gallery.getByRole("button", { name: "Foto anterior" })).toBeVisible();
     await swipe(gallery.locator("img").first(), "left");
     await expect(gallery.locator("img").first()).toHaveAttribute("src", "/images/setup.webp");
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL("/pt/");
     await gallery.getByRole("button", { name: "Foto anterior" }).tap();
     await gallery.getByRole("link", { name: "Ver bio" }).tap();
     await expect(page).toHaveURL(/\/#profile$/);

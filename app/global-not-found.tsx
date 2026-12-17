@@ -10,23 +10,23 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <html lang="pt-BR">
+    <html lang="en">
       <body>
         <main className="frame missing">
           <p className="eyebrow">David William · 404</p>
           <h1>
-            Página não encontrada<b>.</b>
+            Page not found<b>.</b>
           </h1>
-          <p className="lead" lang="en">
-            Page not found.
+          <p className="lead" lang="pt-BR">
+            Página não encontrada.
           </p>
           <div className="actions">
             <a href="/" className="btn primary">
               <ArrowLeft size={18} />
-              Voltar ao início
-            </a>
-            <a href="/en/" className="btn" lang="en">
               Back to home
+            </a>
+            <a href="/pt/" className="btn" lang="pt-BR">
+              Voltar ao início
             </a>
           </div>
         </main>

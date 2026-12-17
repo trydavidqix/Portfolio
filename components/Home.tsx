@@ -65,7 +65,6 @@ export function Home({ lang }: LocaleProps) {
         <div className={`frame ${styles.stage}`}>
           <a className={styles.identity} href={href(lang, "about")}>
             <span className="signature">David William</span>
-            <span className={styles.handle}>@davidwilliamdot</span>
           </a>
           <h1 id="cover-title">
             UGC <span>Creator</span> {tr("Portfólio", "Portfolio")}

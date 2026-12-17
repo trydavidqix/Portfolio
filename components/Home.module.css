@@ -13,16 +13,8 @@
   top: clamp(16px, 100% - var(--controls) - 38vw, 6%);
   font-size: min(4.5vw, 84px);
 }
-.handle {
-  display: block;
-  margin-top: 0.35em;
-  font: 400 clamp(15px, 1.45vw, 24px)/1.1 var(--label);
-  text-transform: uppercase;
-  letter-spacing: 0.045em;
-}
-.identity:is(:hover, :focus-visible) .handle {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.identity:is(:hover, :focus-visible) {
+  color: var(--accent);
 }
 .stage h1 {
   position: absolute;
@@ -216,10 +208,7 @@
   }
   .identity {
     top: clamp(16px, 2.5%, 26px);
-    font-size: min(10vw, 54px);
-  }
-  .handle {
-    font-size: clamp(12px, 3.4vw, 18px);
+    font-size: min(12vw, 66px);
   }
   .stage h1 {
     font-size: 16.5vw;
@@ -227,7 +216,7 @@
     line-height: 1.01;
   }
   .photos {
-    inset: calc(6% + 20vw) -9% calc(var(--controls) + 53vw) 9%;
+    inset: calc(6% + 18vw) -9% calc(var(--controls) + 53vw) 9%;
     transform: rotate(-4deg);
   }
   .caption {

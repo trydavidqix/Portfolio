@@ -20,6 +20,10 @@ test("all routes have unique metadata, valid targets and accessible content", as
     for (const slug of pages) {
       const path = href(lang, slug);
       await page.goto(path);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang === "en" ? "en" : "pt-BR");
+      await expect(page.locator(".language")).toHaveText(lang.toUpperCase());
+      await expect(page.locator("#lang a[lang=pt]")).toHaveAttribute("href", href("pt", slug));
+      await expect(page.locator("#lang a[lang=en]")).toHaveAttribute("href", href("en", slug));
       const description = (await page.locator("meta[name=description]").getAttribute("content")) ?? "";
       const title = await page.title();
       expect(description, path).toBeTruthy();
@@ -68,8 +72,8 @@ test("mobile navigation has one contact link, returns focus and closes across br
   await expect(page.locator("#lang")).toBeVisible();
   await checkAccessibility(page);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Próxima foto" }).click();
-  await expect(page.getByRole("link", { name: "Ver Nitro" })).toBeVisible();
+  await page.getByRole("button", { name: "Next photo" }).click();
+  await expect(page.getByRole("link", { name: "View Nitro" })).toBeVisible();
   await checkAccessibility(page);
 });
 
@@ -157,10 +161,10 @@ test("setup keeps the notebook between the fixed header, title and controls thro
 
 test("missing URLs return a real 404 with both routes home", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  const response = await page.goto("/en/unknown-page/");
+  const response = await page.goto("/pt/unknown-page/");
   expect(response?.status()).toBe(404);
   await expect(page.locator("main a")).toHaveCount(2);
   await expect(page.locator("main a").first()).toHaveAttribute("href", "/");
   await page.getByRole("link", { name: "Back to home" }).click();
-  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page).toHaveURL("/");
 });

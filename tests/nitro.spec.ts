@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("mobile scroll opens, separates and reassembles the notebook without labels", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/setup/");
+  await page.goto("/pt/setup/");
   const track = page.locator("#nitro");
   const space = track.locator(".nitro-space");
   await expect(space.locator("canvas")).toBeVisible({ timeout: 15000 });
@@ -40,7 +40,7 @@ test("mobile scroll opens, separates and reassembles the notebook without labels
 test("English setup starts on scroll even with reduced motion", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/en/setup/");
+  await page.goto("/setup/");
   const section = page.locator("#nitro");
   await expect(section).toHaveClass(/nitro-active/);
   await expect(section.locator("canvas")).toBeVisible();
@@ -56,7 +56,7 @@ test("English setup starts on scroll even with reduced motion", async ({ page })
 test("old pause settings cannot block scrolling on either setup page", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 680 });
   await page.addInitScript(() => localStorage.setItem("dw-motion", "off"));
-  for (const path of ["/setup/", "/en/setup/"]) {
+  for (const path of ["/pt/setup/", "/setup/"]) {
     await page.goto(path);
     const scene = page.locator("#nitro");
     await expect(scene).toHaveClass(/nitro-live/);
@@ -92,7 +92,7 @@ test("regular setup URL responds to the scroll wheel immediately without an opt-
   expect(await page.evaluate(() => localStorage.getItem("dw-motion"))).toBeNull();
 });
 
-for (const path of ["/setup/", "/en/setup/"]) {
+for (const path of ["/pt/setup/", "/setup/"]) {
   test(
     "first mobile swipe moves the 3D scene on " + path + " with no button or saved setting",
     async ({ browser }) => {
@@ -156,7 +156,7 @@ for (const path of ["/setup/", "/en/setup/"]) {
 }
 test("losing the graphics context mid-scroll continues at the same pose", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/setup/");
+  await page.goto("/pt/setup/");
   const scene = page.locator("#nitro");
   await expect(scene).toHaveClass(/nitro-live/);
   await scene.getByRole("button", { name: "Role para desmontar" }).click();

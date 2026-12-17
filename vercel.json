@@ -4,6 +4,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": "out",
   "trailingSlash": true,
+  "redirects": [
+    { "source": "/en/", "destination": "/", "permanent": true },
+    { "source": "/en/:page/", "destination": "/:page/", "permanent": true }
+  ],
   "git": {
     "deploymentEnabled": {
       "channel-data": false

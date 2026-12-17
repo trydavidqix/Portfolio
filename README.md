@@ -1,6 +1,6 @@
 # David William • Portfólio de criação e desenvolvimento
 
-Portfólio mobile first em português e inglês com Next.js, TypeScript, CSS e Three.js. As 11 páginas têm versões em português na raiz e em inglês sob `/en/`. A publicação é estática e inclui fontes e imagens locais.
+Portfólio mobile first em português e inglês com Next.js, TypeScript, CSS e Three.js. As 11 páginas abrem em inglês na raiz. O seletor mantém a página atual ao mudar para português em `/pt/`. Os antigos links em `/en/` redirecionam para os endereços em inglês na Vercel. A publicação é estática e inclui fontes e imagens locais.
 
 ## Capa e navegação
 
@@ -8,7 +8,7 @@ A [página inicial](http://127.0.0.1:4173/) reúne a capa fotográfica, a bio e 
 
 A [estrutura da capa](components/Home.tsx) é renderizada na geração do site. A [galeria](components/CoverGallery.tsx) controla os gestos e as setas. O layout segue a [referência Beige Neutral do Canva](https://www.canva.com/templates/EAFKq42GVc0-beige-neutral-ugc-creator-portfolio-presentation/). Os [estilos da capa](components/Home.module.css) adaptam as fotos e os títulos para cada largura. Os [estilos de base](app/style.css) definem a paleta e as fontes locais Italiana, Barlow Semi Condensed e Geist.
 
-A assinatura na capa, no Sobre e no Media Kit usa [Autography](https://www.dafont.com/pt/autography.font). Para publicação, coloque o arquivo com licença para web em `public/fonts/autography.woff2` antes da build. O projeto também aceita o formato `.otf` para prévia local. Os arquivos ficam fora do Git. Sem esses arquivos, a assinatura usa Mrs Saint Delafield (OFL). A versão gratuita da Autography é só para uso pessoal e não deve entrar no pacote de publicação.
+A assinatura na capa, no Sobre e no Media Kit usa a Autography com licença web. O arquivo fica fora do Git. A produção usa `SIGNATURE_OTF_BR` na Vercel com os bytes do OTF comprimidos com Brotli e codificados em base64. O script `scripts/prepare-signature.mjs` confere a integridade antes do build. Para testar com o arquivo licenciado localmente, use `public/fonts/autography.otf`. Sem ele, o desenvolvimento local usa Mrs Saint Delafield (OFL). O build de produção na Vercel exige a Autography.
 
 ## Nitro em 3D
 
