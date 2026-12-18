@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { labels, pages, t } from "../../components/data";
+import { href, labels, pages, t } from "../../components/data";
+import { siteOrigin } from "../../components/proposal";
 import "../style.css";
 import "../content.css";
 import "../contact.css";
@@ -26,6 +27,10 @@ export async function generateMetadata(props: RouteProps): Promise<Metadata> {
   const icons = { icon: "/icon.svg" };
   const title = page === "media-kit" ? tr("Media Kit para marcas", "Media Kit for brands") : name;
   const descriptions = {
+    privacy: tr(
+      "Como David William recebe mensagens, guarda os dados do formulário e atende a pedidos de privacidade.",
+      "How David William handles contact forms, retains messages and responds to privacy requests.",
+    ),
     "": tr(
       "Portfólio de David William, criador UGC e desenvolvedor em Ovar, Portugal. Conheça meus vídeos, aplicativos e formatos de parceria.",
       "David William’s portfolio. Explore my work as a UGC creator and developer based in Ovar, Portugal, from videos to apps and brand partnerships.",
@@ -56,6 +61,11 @@ export async function generateMetadata(props: RouteProps): Promise<Metadata> {
       ? title + " | David William"
       : tr("David William — Criador UGC e desenvolvedor", "David William — UGC creator and developer"),
     description: descriptions[page],
+    metadataBase: new URL(siteOrigin),
+    alternates: {
+      canonical: href(lang, page),
+      languages: { en: href("en", page), "pt-BR": href("pt", page), "x-default": href("en", page) },
+    },
     icons,
   };
 }

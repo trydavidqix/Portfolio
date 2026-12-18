@@ -1,6 +1,6 @@
 # David William • Portfólio de criação e desenvolvimento
 
-Portfólio mobile first em português e inglês com Next.js, TypeScript e CSS. As seis páginas abrem em inglês na raiz. O seletor mantém a página atual ao mudar para português em `/pt/`. Os antigos links em `/en/` redirecionam para os endereços em inglês na Vercel. A publicação é estática e inclui fontes e imagens locais.
+Portfólio mobile first em português e inglês com Next.js, TypeScript e CSS. As sete páginas abrem em inglês na raiz. O seletor mantém a página atual ao mudar para português em `/pt/`. Os antigos links em `/en/` redirecionam para os endereços em inglês na Vercel. As páginas estáticas incluem fontes e imagens locais. O formulário usa funções da Vercel.
 
 ## Capa e navegação
 
@@ -48,12 +48,16 @@ O acesso inicial e a chave de cifragem ficam em um segredo do GitHub Actions. A 
 
 ## Contato
 
-As oito opções de parceria e o link para outras ideias levam ao formulário comercial. O seletor de idioma mantém o formato escolhido. Na Vercel, a página envia os dados para [a API do site](api/proposals.ts). Ela valida o domínio e os campos e responde com HTTP 202 somente após a aceitação pela [fila da Vercel](https://vercel.com/docs/queues). A tela confirma o recebimento pelo site. Se a conexão cair, os dados continuam no formulário. Propostas idênticas têm a mesma chave de deduplicação por 24 horas.
+O formulário permite escolher uma das oito opções comerciais, outra ideia ou um pedido de privacidade. O seletor de idioma mantém o assunto. Os avisos em [inglês](https://davidwilliamdot.vercel.app/privacy/) e [português](https://davidwilliamdot.vercel.app/pt/privacy/) ficam no rodapé e no formulário.
 
-O [consumidor privado](api/forward-proposal.ts) encaminha os dados ao [FormSubmit](https://formsubmit.co/ajax-documentation). O endereço de resposta é o do visitante. Em caso de falha, a fila tenta novamente com intervalos crescentes durante a retenção de 24 horas. Consulte os logs por identificador da mensagem. Se o provedor enviar o e-mail e perder a resposta, uma nova tentativa pode gerar duplicata. A confirmação do provedor também não garante classificação na caixa de entrada.
+A [API](api/proposals.ts) valida os dados e a origem. Grava uma cópia privada no Vercel Blob em Paris, com expiração em 30 dias, e envia apenas o caminho para a [fila](https://vercel.com/docs/queues). O site confirma o recebimento com HTTP 202 após as duas operações. Uma nova tentativa com os mesmos dados no formulário reaproveita o identificador do envio. Uma nova proposta recebe um identificador próprio.
 
-Uma exportação local sem as funções mantém o envio direto ao FormSubmit. Para testar a interface com a fila simulada, defina `CONTACT_QUEUE=1` tanto no build quanto nos testes. Os testes automatizados interceptam as solicitações e não enviam e-mails. Se o domínio mudar, atualize a origem em [server/proposals.ts](server/proposals.ts), confirme a [ativação do FormSubmit](https://formsubmit.co/help) e confira a regra de recebimento do Gmail.
+O [aviso interno](api/forward-proposal.ts) e o [agradecimento](api/confirm-proposal.ts) usam o Gmail de forma independente. O aviso vai ao alias +site e permite responder ao remetente. O agradecimento usa o idioma da página, inclui a assinatura e direciona respostas para +site. No Gmail, a regra para esse alias aplica o marcador Site e a categoria Principal sem arquivar. A fila tenta novamente após falhas por até 24 horas. Consulte os registros por identificador. O aceite do SMTP não confirma a entrega na caixa de entrada.
+
+Em Production, configure CONTACT_TO com a conta do criador, GMAIL_APP_PASSWORD como variável sensível e conecte o armazenamento privado BLOB_READ_WRITE_TOKEN. Publique de novo depois de alterar as variáveis. Mantenha os valores fora do Git. Se mudar o domínio, ajuste a origem em [components/proposal.ts](components/proposal.ts), os links e os modelos de e-mail.
+
+A prévia estática local não executa as funções da Vercel. Os testes automatizados simulam o envio no navegador sem disparar mensagens. Para verificar a entrega de ponta a ponta, use o site publicado e uma caixa de teste autorizada.
 
 ## Verificação
 
-Execute `npm run check` para validar os tipos. Para os testes de interface, instale o Chromium com `npx playwright install chromium` se necessário. Depois da build, rode `npm test`. Os testes verificam as 12 rotas, acessibilidade com axe-core, a navegação, o idioma, os quatro projetos, o formulário, o modo de impressão, a galeria de fotos e a preferência de movimento.
+Execute `npm run check` para validar os tipos. Para os testes de interface, instale o Chromium com `npx playwright install chromium` se necessário. Depois da build, rode `npm test`. Os testes verificam as 14 rotas, acessibilidade com axe-core, a navegação, o idioma, os quatro projetos, o formulário, o modo de impressão, a galeria de fotos e a preferência de movimento.

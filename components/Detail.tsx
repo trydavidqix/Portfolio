@@ -5,6 +5,7 @@ import { Brief } from "./Widgets";
 import { NetworkIcon } from "./Brand";
 import { Collaborate } from "./Showcase";
 import { GitHubProjects } from "./GitHubProjects";
+import { Privacy } from "./Privacy";
 
 function Proposals({ lang }: LocaleProps) {
   const tr = t(lang);
@@ -18,8 +19,8 @@ function Proposals({ lang }: LocaleProps) {
       </h1>
       <p className="lead">
         {tr(
-          "Escolha um formato para começar sua proposta. Podemos combinar entregas para contar a história do seu produto, do primeiro contato ao uso no dia a dia.",
-          "Choose a format to start your proposal. We can combine deliverables to tell your product’s story, from first impressions to everyday use.",
+          "Escolha um formato e me conte sobre o produto, os canais e a data de lançamento. Eu envio uma proposta com cachê fixo, entregas e prazos. Equipamentos e direitos de uso em anúncios são negociados separadamente.",
+          "Pick a format and tell me about your product, channels and launch date. I’ll send a fixed-fee quote with deliverables and a timeline. Equipment and paid ad rights are negotiated separately.",
         )}
       </p>
       <div className="offer-grid">
@@ -94,6 +95,8 @@ function Kit({ lang }: LocaleProps) {
 function Inside({ lang, page }: PageProps) {
   const tr = t(lang);
   switch (page) {
+    case "privacy":
+      return <Privacy lang={lang} />;
     case "contact":
       return (
         <section className="contact">

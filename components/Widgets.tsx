@@ -2,43 +2,41 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, ChevronDown, Send } from "lucide-react";
-import { contactFormId, formSubmitUrl, offers, t, type LocaleProps } from "./data";
-import { acceptedByProvider, mailFields } from "./proposal";
+import { href, offers, t, type LocaleProps } from "./data";
+import { messageLimit, privacyTypes } from "./proposal";
 
-const queued = process.env.CONTACT_QUEUE === "1";
 type Delivery = "ready" | "sending" | "waiting" | "sent" | "error" | "unconfirmed";
 
-async function sendProposal(form: HTMLFormElement) {
+async function sendProposal(form: HTMLFormElement, lang: LocaleProps["lang"], requestId: string) {
   const values = new FormData(form);
   const field = (name: string) => String(values.get(name) ?? "").trim();
   const proposal = {
+    requestId,
+    language: lang === "en" ? "en" : "pt-BR",
     company: field("company"),
     email: field("email"),
     type: field("type"),
     budget: field("budget"),
     message: field("message"),
   };
-  const body = queued ? proposal : mailFields(proposal);
-  const response = await fetch(queued ? "/api/proposals/" : formSubmitUrl, {
+  const response = await fetch("/api/proposals/", {
     method: "POST",
-    body: JSON.stringify({ ...body, _honey: field("_honey") }),
+    body: JSON.stringify({ ...proposal, _honey: field("_honey") }),
     headers: { Accept: "application/json", "Content-Type": "application/json" },
     credentials: "omit",
     keepalive: true,
-    signal: AbortSignal.timeout(queued ? 20000 : 150000),
+    signal: AbortSignal.timeout(20000),
   });
   if (response.status >= 500) return "unconfirmed";
   if (!response.ok) return "error";
   const result = await response.json();
-  const accepted = queued
-    ? response.status === 202 && result?.queued === true
-    : acceptedByProvider(result);
-  return accepted ? "sent" : "error";
+  return response.status === 202 && result?.queued === true ? "sent" : "error";
 }
 
 export function Brief({ lang }: LocaleProps) {
   const tr = t(lang);
   const [delivery, setDelivery] = useState<Delivery>("ready");
+  const requestId = useRef("");
   const select = useRef<HTMLSelectElement>(null);
   const success = useRef<HTMLHeadingElement>(null);
   const types = offers(lang);
@@ -60,10 +58,13 @@ export function Brief({ lang }: LocaleProps) {
     event.preventDefault();
     if (sending) return;
     const form = event.currentTarget;
+    requestId.current ||= crypto.randomUUID();
     setDelivery("sending");
     const timer = window.setTimeout(() => setDelivery("waiting"), 8000);
     try {
-      setDelivery(await sendProposal(form));
+      const result = await sendProposal(form, lang, requestId.current);
+      if (result === "sent") requestId.current = "";
+      setDelivery(result);
     } catch {
       setDelivery("unconfirmed");
     } finally {
@@ -76,13 +77,13 @@ export function Brief({ lang }: LocaleProps) {
       <div id="proposal" className="brief receipt" role="status">
         <Check size={30} aria-hidden="true" />
         <h2 tabIndex={-1} ref={success}>
-          {queued ? tr("Proposta recebida", "Proposal received") : tr("Proposta enviada", "Proposal sent")}
+          {tr("Proposta recebida", "Proposal received")}
           <b>.</b>
         </h2>
         <p>
           {tr(
-            "Obrigado pelo contato! Vou ler sua proposta e responder pelo e-mail informado.",
-            "Thanks for getting in touch! I’ll review your proposal and reply to the email address you provided.",
+            "Obrigado pelo contato! Você vai receber uma confirmação por e-mail. Para acrescentar algo, responda à mensagem.",
+            "Thanks for getting in touch! You’ll receive a confirmation email. Reply to it if you’d like to add anything.",
           )}
         </p>
         <button type="button" className="text-link" onClick={() => setDelivery("ready")}>
@@ -94,11 +95,10 @@ export function Brief({ lang }: LocaleProps) {
 
   return (
     <div id="proposal" className="brief">
-      <form method="post" action={"https://formsubmit.co/" + contactFormId} onSubmit={submit} aria-busy={sending}>
+      <form method="post" action="/api/proposals/" onSubmit={submit} aria-busy={sending}>
         <input type="text" name="_honey" tabIndex={-1} autoComplete="off" hidden />
-        <input type="hidden" name="_subject" value="Proposta de parceria • David William" />
         <label>
-          {tr("Nome da empresa", "Company name")}
+          {tr("Nome ou empresa", "Name or company")}
           <input
             disabled={sending}
             name="company"
@@ -113,7 +113,7 @@ export function Brief({ lang }: LocaleProps) {
           <input disabled={sending} name="email" type="email" required autoComplete="email" maxLength={120} />
         </label>
         <label>
-          {tr("Tipo de parceria", "Partnership type")}
+          {tr("Assunto", "Subject")}
           <span className="select-wrap">
             <select
               disabled={sending}
@@ -134,6 +134,7 @@ export function Brief({ lang }: LocaleProps) {
                 <option key={k}>{k}</option>
               ))}
               <option>{tr("Outro", "Other")}</option>
+              <option>{privacyTypes[lang]}</option>
             </select>
             <ChevronDown size={16} />
           </span>
@@ -143,16 +144,16 @@ export function Brief({ lang }: LocaleProps) {
           <input disabled={sending} name="budget" maxLength={40} />
         </label>
         <label>
-          {tr("Proposta", "Proposal")}
+          {tr("Mensagem", "Message")}
           <textarea
             disabled={sending}
             name="message"
             rows={4}
             required
-            maxLength={600}
+            maxLength={messageLimit}
             placeholder={tr(
-              "Conte um pouco sobre a campanha e os prazos.",
-              "Tell me about your campaign and timeline.",
+              "Descreva seu pedido. Para campanhas, inclua produto, canais e prazos.",
+              "Describe your request. For campaigns, include the product, channels and dates.",
             )}
             onChange={(e) =>
               e.target.setCustomValidity(
@@ -175,12 +176,9 @@ export function Brief({ lang }: LocaleProps) {
         )}
         {delivery === "unconfirmed" && (
           <p role="alert">
-            {queued ? tr(
+            {tr(
               "Não foi possível confirmar o envio. Seus dados continuam aqui. Tente de novo com os mesmos dados.",
               "We couldn't confirm receipt. Your details are still here. Please retry with the same details.",
-            ) : tr(
-              "Não foi possível confirmar o envio. A proposta pode ter chegado. Antes de reenviar, fale comigo pelo Instagram.",
-              "Delivery could not be confirmed. Your proposal may have arrived. Please check with me on Instagram before sending it again.",
             )}
           </p>
         )}
@@ -194,9 +192,12 @@ export function Brief({ lang }: LocaleProps) {
         )}
         <small>
           {tr(
-            "O FormSubmit encaminha sua proposta por e-mail. Uso os dados para responder ao seu contato.",
-            "FormSubmit forwards your proposal by email. I use your details to respond to your inquiry.",
-          )}
+            "Uso seus dados para responder ao contato. A cópia privada no site expira em 30 dias.",
+            "I use your details to respond. The private website copy expires after 30 days.",
+          )}{" "}
+          <a href={href(lang, "privacy")} target="_blank" rel="noopener noreferrer">
+            {tr("Aviso de privacidade", "Privacy notice")} ↗
+          </a>
         </small>
       </form>
     </div>

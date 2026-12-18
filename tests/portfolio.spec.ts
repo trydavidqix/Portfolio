@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { pages, href, contactFormId } from "../components/data";
+import { pages, href } from "../components/data";
 
 test("Removed pages are unavailable in both languages", async ({ request }) => {
   for (const path of ["live", "desk", "tools", "setup", "ai", "tech", "gaming", "vlogs"]) {
@@ -213,12 +213,8 @@ test("all social icons link to the creator’s profiles", async ({ page }) => {
   }
 });
 
-const queued = process.env.CONTACT_QUEUE === "1" ||
-  process.env.PREVIEW_URL?.startsWith("https://davidwilliamdot.vercel.app");
-const contactEndpoints = /^(https:\/\/formsubmit\.co\/.*|https?:\/\/[^/]+\/api\/proposals\/)$/;
-const receipt = queued
-  ? { status: 202, json: { queued: true } }
-  : { status: 200, json: { success: "true", message: "Thanks!" } };
+const contactEndpoints = "**/api/proposals/";
+const receipt = { status: 202, json: { queued: true } };
 
 test("proposal is accepted only once in both languages", async ({ page }) => {
   await page.clock.install();
@@ -234,9 +230,7 @@ test("proposal is accepted only once in both languages", async ({ page }) => {
     });
     await page.route(contactEndpoints, async (route) => {
       const req = route.request();
-      expect(req.url()).toBe(queued
-        ? new URL("/api/proposals/", page.url()).href
-        : "https://formsubmit.co/ajax/" + contactFormId);
+      expect(req.url()).toBe(new URL("/api/proposals/", page.url()).href);
       expect(req.method()).toBe("POST");
       submissions.push(req.postDataJSON());
       await pending;
@@ -247,8 +241,7 @@ test("proposal is accepted only once in both languages", async ({ page }) => {
     });
     await page.goto(prefix + "contact/?type=2");
     const form = page.locator("form");
-    expect(contactFormId).toMatch(/^[a-f0-9]{32}$/);
-    await expect(form).toHaveAttribute("action", "https://formsubmit.co/" + contactFormId);
+    await expect(form).toHaveAttribute("action", "/api/proposals/");
     await expect(form.locator("select")).toHaveValue("Unboxing");
     await expect(form.locator('a[href^="mailto:"]')).toHaveCount(0);
     await form.locator("[name=company]").fill("Café & Sol + TV");
@@ -265,13 +258,10 @@ test("proposal is accepted only once in both languages", async ({ page }) => {
     await expect(page.locator(".receipt")).toBeVisible();
     expect(submissions).toHaveLength(1);
     const data = submissions[0];
-    if (queued) {
-      expect(data.company).toBe("Café & Sol + TV");
-      expect(data.type).toBe("Unboxing");
-      expect(data).not.toHaveProperty("_subject");
-    } else {
-      expect(data._subject).toContain("Unboxing • Café & Sol + TV");
-    }
+    expect(data.company).toBe("Café & Sol + TV");
+    expect(data.type).toBe("Unboxing");
+    expect(data.language).toBe(prefix === "/" ? "en" : "pt-BR");
+    expect(data).not.toHaveProperty("_subject");
     expect(data.message).toBe(proposal);
     expect(data.email).toBe("name+test@example.com");
     expect(data).not.toHaveProperty("_cc");
@@ -316,9 +306,10 @@ test("rejected, unconfirmed and offline proposals keep all fields for retry", as
     await expect(send).toBeEnabled();
   }
   await send.click();
-  await expect(page.locator(".receipt h2")).toContainText(queued ? "Proposta recebida" : "Proposta enviada");
+  await expect(page.locator(".receipt h2")).toContainText("Proposta recebida");
   expect(attempts).toHaveLength(5);
-  expect(attempts[4][queued ? "budget" : "Orçamento"]).toBe("500 €");
+  expect(new Set(attempts.map((a) => a.requestId)).size).toBe(1);
+  expect(attempts[4].budget).toBe("500 €");
 });
 
 test("desktop hero, menus, projects and footer", async ({ browser }) => {

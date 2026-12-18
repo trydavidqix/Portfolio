@@ -4,11 +4,6 @@ export const t = (lang: Language) => (pt: string, en: string) => (lang === "pt" 
 export const href = (lang: Language, page: Page = "") =>
   (lang === "pt" ? "/pt/" : "/") + (page ? page + "/" : "");
 
-// Public form identifier issued by FormSubmit for this portfolio.
-export const contactFormId = "141d90110744b72f300254e2f69db645";
-
-export const formSubmitUrl = "https://formsubmit.co/ajax/" + contactFormId;
-
 export const channels = {
   Instagram: "https://www.instagram.com/davidwilliamdot/",
   YouTube: "https://www.youtube.com/@Davidwilliamdot",
@@ -29,7 +24,7 @@ export const broadcasts: Partial<Record<Network, string>> = {
   Facebook: channels.Facebook + "/live/",
 };
 
-export const pages = ["", "about", "projects", "media-kit", "partnerships", "contact"] as const;
+export const pages = ["", "about", "projects", "media-kit", "partnerships", "contact", "privacy"] as const;
 export type Page = (typeof pages)[number];
 export type PageProps = LocaleProps & { page: Page };
 export const labels = (l: Language): Record<Page, string> => ({
@@ -38,6 +33,7 @@ export const labels = (l: Language): Record<Page, string> => ({
   projects: t(l)("Projetos", "Projects"),
   "media-kit": "Media Kit",
   partnerships: t(l)("Parcerias", "Partnerships"),
+  privacy: t(l)("Privacidade", "Privacy"),
   contact: t(l)("Contato", "Contact"),
 });
 

@@ -4,16 +4,26 @@
   "buildCommand": "npm run build",
   "outputDirectory": "out",
   "trailingSlash": true,
+  "regions": ["cdg1"],
   "functions": {
     "api/forward-proposal.ts": {
-      "maxDuration": 240,
-      "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "portfolio-proposals" }]
+      "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "site-contacts" }]
+    },
+    "api/confirm-proposal.ts": {
+      "includeFiles": "server/signature.png",
+      "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "site-contacts" }]
     }
   },
   "redirects": [
+    { "source": "/pt-br/", "destination": "/pt/", "permanent": true },
+    {
+      "source": "/pt-br/:page(about|projects|media-kit|contact|partnerships|privacy)/",
+      "destination": "/pt/:page/",
+      "permanent": true
+    },
     { "source": "/en/", "destination": "/", "permanent": true },
     {
-      "source": "/en/:page(about|projects|media-kit|contact|partnerships)/",
+      "source": "/en/:page(about|projects|media-kit|contact|partnerships|privacy)/",
       "destination": "/:page/",
       "permanent": true
     }

@@ -4,23 +4,9 @@ export type Proposal = {
   type: string;
   budget: string;
   message: string;
+  language: "pt-BR" | "en";
 };
 
-export function mailFields(proposal: Proposal) {
-  const { company, email, type, budget, message } = proposal;
-  return {
-    name: company,
-    email,
-    formato: type,
-    message,
-    ...(budget && { Orçamento: budget }),
-    _subject: "Parceria • " + type + " • " + company,
-    _template: "table",
-    _honey: "",
-  };
-}
-
-export function acceptedByProvider(result: { success?: unknown; message?: string } | null) {
-  return (result?.success === "true" || result?.success === true) &&
-    !/activate|activation|confirm your email/i.test(result.message ?? "");
-}
+export const siteOrigin = "https://davidwilliamdot.vercel.app";
+export const privacyTypes = { en: "Privacy request", pt: "Solicitação de privacidade" };
+export const messageLimit = 2000;

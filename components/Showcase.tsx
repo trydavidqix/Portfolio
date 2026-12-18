@@ -29,7 +29,7 @@ export function Collaborate({ lang }: LocaleProps) {
 
 export function Footer({ lang, page }: PageProps) {
   const tr = t(lang);
-  const links = ["", "about", "projects", "partnerships", "contact"] as const;
+  const links = ["", "about", "projects", "partnerships", "contact", "privacy"] as const;
   const titles = labels(lang);
   return (
     <footer className="frame">
