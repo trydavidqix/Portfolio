@@ -1,15 +1,29 @@
 "use strict";
 (() => {
- const hero=document.querySelector(".hero"),base=document.querySelector("#city-base"),fx=document.querySelector("#city-fx"),pulseButton=document.querySelector("#pulseButton");
- if(!hero||!base||!fx)return;
+ const hero=document.querySelector(".hero"),stage=document.querySelector("#heroStage"),gpuCanvas=document.querySelector("#city-gpu"),base=document.querySelector("#city-base"),fx=document.querySelector("#city-fx"),pulseButton=document.querySelector("#pulseButton");
+ if(!hero||!stage||!base||!fx||!window.LUMENVA_CAMERA)return;
  const b=base.getContext("2d",{alpha:false}),f=fx.getContext("2d");if(!b||!f)return;
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
- let W=1366,H=900,D=1,scene=[],visible=true,frame=0,last=0,px=0,py=0,pointer=false,pulses=[],scanTarget=null,levels=0;
+ let W=1366,H=900,D=1,scene=[],visible=true,frame=0,last=0,px=0,py=0,pointer=false,pulses=[],levels=0,progress=0,target=0,drawnProgress=-1,cameraState=null,gpu=null,dirty=true,lastRender=0;
  const vec=(x,y,z)=>[x,y,z],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>a.map(v=>v/Math.hypot(...a));
- const C=vec(28,-40,30),F=unit(sub(vec(0,0,14),C)),R=unit(cross(F,[0,0,1])),U=cross(R,F);
+ let C=vec(28,-40,30),F=unit(sub(vec(0,0,14),C)),R=unit(cross(F,[0,0,1])),U=cross(R,F);
  const poster=new Image();poster.src="assets/city-cinematic.webp?v=3";
- function viewport(){const small=W<791;const scale=small?Math.max(W/1366,H*.64/900):Math.max(W/1366,H/900);return {scale,ox:small?W*.62-910*scale:(W-1366*scale)/2,oy:small?Math.max(0,H*.07-25*scale):Math.max(0,(H-900*scale)/2)}}
- function project(v){const d=sub(v,C),z=dot(d,F);if(z<3)return null;const t=viewport();return [t.ox+(910+1300*dot(d,R)/z)*t.scale,t.oy+(495-1300*dot(d,U)/z)*t.scale,z]}
+ const camera=window.LUMENVA_CAMERA;
+ const disabled=()=>reduced.matches||document.documentElement.dataset.motion==="off";
+ function setCamera(p){
+  cameraState=camera.frame(W,H,p);C=cameraState.eye;F=unit(sub(cameraState.look,C));R=unit(cross(F,[0,0,1]));U=cross(R,F);
+  hero.dataset.progress=p.toFixed(3);hero.dataset.camera=C.map(v=>v.toFixed(2)).join(",");
+  hero.dataset.cameraLook=cameraState.look.map(v=>v.toFixed(2)).join(",");
+  stage.style.setProperty("--city-text",cameraState.text.toFixed(4));
+  stage.style.setProperty("--city-rail",cameraState.rail.toFixed(4));
+  stage.style.setProperty("--city-exit",cameraState.exit.toFixed(4));
+  stage.style.setProperty("--city-lift",(-42*(1-cameraState.text)).toFixed(1)+"px");
+  stage.dataset.hideText=String(cameraState.text<.04);
+  stage.dataset.hideRail=String(cameraState.rail<.04);
+ }
+ function viewport(){return cameraState||camera.frame(W,H,0)}
+ function project(v){const d=sub(v,C),z=dot(d,F);if(z<1.6)return null;const t=viewport();return [t.cx+t.pixelFocal*dot(d,R)/z,t.cy-t.pixelFocal*dot(d,U)/z,z]}
+ function scrollTarget(){const range=Math.max(1,hero.offsetHeight-stage.clientHeight);target=disabled()?0:Math.max(0,Math.min(1,-hero.getBoundingClientRect().top/range));request()}
  let seed=873122;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  function buildWorld(){
@@ -35,52 +49,66 @@
  function box(q,z=0){return [[q.x-q.w/2,q.y-q.d/2,z],[q.x+q.w/2,q.y-q.d/2,z],[q.x+q.w/2,q.y+q.d/2,z],[q.x-q.w/2,q.y+q.d/2,z]]}
  function boxFaces(ctx,q,active=0){
   const A=box(q).map(project),B=box(q,q.h).map(project);if(A.some(p=>!p)||B.some(p=>!p))return;
-  const lum=q.lum||.2,alpha=active?(.40+active*.5):(.14+lum*.59);
-  const stroke="rgba(110,142,181,"+alpha.toFixed(3)+")",fine="rgba(110,142,181,"+(alpha*.63).toFixed(3)+")";
-  const fill=active?"rgba(23,38,56,.78)":"rgba(11,13,16,.91)";
-  polygon(ctx,[A[3],A[0],B[0],B[3]],fill,stroke,.55);
-  polygon(ctx,[A[0],A[1],B[1],B[0]],fill,stroke,.65);
-  polygon(ctx,[A[1],A[2],B[2],B[1]],active?"rgba(20,36,55,.73)":"rgba(12,14,18,.96)",stroke,.65);
-  polygon(ctx,B,active?"rgba(34,53,75,.62)":"rgba(18,22,28,.94)",stroke,.8);
-  if(q.h>1.3 && (q.r<21||active)){
-   let fl=Math.min(19,Math.max(1,Math.floor(q.h/.48)));
-   for(let j=1;j<fl;j++){const v=box(q,q.h*j/fl).map(project);line(ctx,[v[0],v[1],v[2]],fine,.43)}
-   if(q.h>3.5){for(let j of [.33,.66]){const xx=q.x-q.w/2+q.w*j;worldLine(ctx,[[xx,q.y-q.d/2,0],[xx,q.y-q.d/2,q.h]],fine,.44);const yy=q.y-q.d/2+q.d*j;worldLine(ctx,[[q.x+q.w/2,yy,0],[q.x+q.w/2,yy,q.h]],fine,.44)}}
-   if(q.detail>.63){const roof={...q,w:q.w*.56,d:q.d*.59};polygon(ctx,box(roof,q.h+.10).map(project),null,fine,.62);if(q.h>6){worldLine(ctx,[[q.x,q.y,q.h],[q.x,q.y,q.h+.65]],stroke,.7);polygon(ctx,box(roof,q.h-.16).map(project),null,stroke,.55)}}
+  const z=(A[0][2]+B[0][2])*.5,near=Math.exp(-((q.r/20)**2)),fog=Math.max(.07,Math.min(1,1.22-z/75)),isBeacon=q.type==="beacon";
+  const alpha=active?(.40+active*.5):(.08+near*.74)*fog;
+  const stroke="rgba(116,151,192,"+alpha.toFixed(3)+")",fine="rgba(103,141,184,"+(alpha*.62).toFixed(3)+")";
+  const sides=[{i:0,j:1,n:[0,-1]},{i:1,j:2,n:[1,0]},{i:2,j:3,n:[0,1]},{i:3,j:0,n:[-1,0]}].filter(v=>(C[0]-q.x)*v.n[0]+(C[1]-q.y)*v.n[1]>0);
+  const fill=isBeacon?"rgba(18,30,46,.97)":"rgba("+Math.round(9+near*4)+","+Math.round(12+near*5)+","+Math.round(16+near*6)+",.98)";
+  for(const v of sides)polygon(ctx,[A[v.i],A[v.j],B[v.j],B[v.i]],fill,stroke,.65);
+  polygon(ctx,B,isBeacon?"rgba(28,47,70,.93)":"rgba(17,21,28,.98)",stroke,.72);
+  const tall=Math.abs(A[0][1]-B[0][1]);
+  if(q.h>1.3 && (tall>25||isBeacon)){
+   let fl=Math.min(43,Math.max(1,Math.floor(q.h/.36)));
+   for(let j=1;j<fl;j++){const v=box(q,q.h*j/fl).map(project);let co=fine;
+    if(isBeacon&&j>3&&j<fl*.74){const u=Math.sin((j-3)/(fl*.74-3)*Math.PI);co="rgba("+Math.round(102+85*u)+","+Math.round(151+63*u)+",247,"+(.32+.6*u).toFixed(3)+")"}
+    for(const side of sides)line(ctx,[v[side.i],v[side.j]],co,isBeacon?.75:(j%4===0?.56:.4));
+   }
+   if(tall>58){for(const side of sides)for(let k of [.25,.5,.75]){const aa=A[side.i],ab=A[side.j],ba=B[side.i],bb=B[side.j];line(ctx,[[aa[0]*(1-k)+ab[0]*k,aa[1]*(1-k)+ab[1]*k],[ba[0]*(1-k)+bb[0]*k,ba[1]*(1-k)+bb[1]*k]],fine,.43)}}
+   if(q.h>3.5){const roof={...q,w:q.w*.67,d:q.d*.67};const a=box(roof,q.h+.02).map(project),v=box(roof,q.h+.23).map(project);if(!a.some(p=>!p)&&!v.some(p=>!p)){for(const side of sides)polygon(ctx,[a[side.i],a[side.j],v[side.j],v[side.i]],fill,fine,.5);polygon(ctx,v,"rgba(22,27,34,.97)",stroke,.5)}if(q.detail>.72&&q.h>6)worldLine(ctx,[[q.x,q.y,q.h+.23],[q.x,q.y,q.h+.83]],stroke,.7)}
   }
-  if(active){ctx.save();ctx.shadowBlur=10*D;ctx.shadowColor="#8aaed8";line(ctx,[B[0],B[1],B[2]],"rgba(166,201,246,.85)",1.05);ctx.restore()}
+  if(isBeacon){
+   const lo=box(q,q.h*.12).map(project),hi=box(q,q.h*.77).map(project);
+   if(!lo.some(p=>!p)&&!hi.some(p=>!p)){
+    const g=ctx.createLinearGradient(0,hi[0][1],0,lo[0][1]);g.addColorStop(0,"rgba(99,155,221,0)");g.addColorStop(.38,"rgba(100,166,235,.26)");g.addColorStop(.59,"rgba(151,204,255,.62)");g.addColorStop(.88,"rgba(87,141,204,.18)");g.addColorStop(1,"rgba(85,139,201,0)");
+    ctx.save();ctx.globalCompositeOperation="screen";
+    for(const v of sides)polygon(ctx,[lo[v.i],lo[v.j],hi[v.j],hi[v.i]],g,null);
+    ctx.shadowColor="#8fb9e7";ctx.shadowBlur=14*D;
+    for(const side of sides)line(ctx,[lo[side.i],hi[side.i]],"rgba(176,216,255,.8)",1.0);
+    ctx.restore()
+   }
+  }
  }
  function ring(z){
-  const t=z/28.1,angle=.17+Math.sin(t*Math.PI)*.74+t*.57;
-  const wide=1.46*(1-.32*t)+.15*Math.sin(t*7),deep=1.27*(1-.36*t);
-  return [[-wide,-deep],[wide,-deep],[wide,deep],[-wide,deep]].map(([x,y])=>[x*Math.cos(angle)-y*Math.sin(angle)+.35*Math.sin(t*5.2),x*Math.sin(angle)+y*Math.cos(angle)+.25*Math.sin(t*3.1),z])
+  const t=z/25.5,a=.06+.19*t+Math.sin(t*Math.PI)*.30;
+  const w=2.27*(1-.24*t+.105*Math.sin(8*t))/2,b=2.05*(1-.25*t+.07*Math.sin(9*t))/2;
+  return [[-w,-b],[w,-b],[w,b],[-w,b]].map(([x,y])=>[x*Math.cos(a)-y*Math.sin(a)+.11*Math.sin(t*5),x*Math.sin(a)+y*Math.cos(a),z])
  }
  function tower(ctx){
-  const n=62;let stacks=[];
-  for(let k=0;k<=n;k++){let z=28.1*k/n;stacks.push(ring(z))}
+  const n=73;let stacks=[];
+  for(let k=0;k<=n;k++){let z=25.5*k/n;stacks.push(ring(z))}
   for(let k=0;k<n;k++){
    let l=stacks[k].map(project),h=stacks[k+1].map(project);
-   for(let j of [0,1,2]){let t=(j+1)%4;polygon(ctx,[l[j],l[t],h[t],h[j]],"rgba(12,19,29,.92)","rgba(123,158,195,.26)",.45)}
+   for(let j of [0,1,2,3]){let t=(j+1)%4;polygon(ctx,[l[j],l[t],h[t],h[j]],"rgba(9,15,23,.9)",null)}
   }
   // Individually projected floor slabs and twisting vertical fins.
   let pg=stacks.map(x=>x.map(project));
-  ctx.save();ctx.shadowBlur=6*D;ctx.shadowColor="#6e8eb5";
+  ctx.save();ctx.shadowBlur=3*D;ctx.shadowColor="#6e8eb5";
   for(let k=0;k<=n;k++){
-   const q=pg[k];polygon(ctx,q,null,k%6===0?"rgba(185,211,243,.87)":"rgba(123,160,197,.64)",k%6===0?.85:.52)
+   const q=pg[k];polygon(ctx,q,null,k%4===0?"rgba(156,188,225,.76)":"rgba(103,146,193,.47)",k%4===0?.75:.45)
   }
-  for(let j=0;j<4;j++){line(ctx,pg.map(a=>a[j]),"rgba(170,204,238,.96)",1.22)}
-  for(let j=0;j<4;j++)for(let v of [.33,.66]){
+  for(let j=0;j<4;j++){line(ctx,pg.map(a=>a[j]),j===1?"rgba(202,225,249,.95)":"rgba(123,168,216,.7)",j===1?1.12:.85)}
+  for(let j=0;j<4;j++)for(let v of [.22,.45,.68,.85]){
    let pts=stacks.map(a=>project(a[j].map((p,i)=>p*(1-v)+a[(j+1)%4][i]*v)));
    line(ctx,pts,"rgba(134,177,221,.62)",.58);
   }
   // diagonal braces add restrained engineering detail.
   for(let k=1;k<n-5;k+=5){line(ctx,[pg[k][0],pg[k+5][1]],"rgba(166,199,230,.65)",.8);line(ctx,[pg[k][1],pg[k+5][2]],"rgba(140,179,214,.55)",.64)}
-  const apex=project([0,0,31.0]),tip=project([0,0,32.6]),top=pg[n];
+  const apex=project([0,0,27.15]),tip=project([0,0,31.5]),top=pg[n];
   for(let corner of top)line(ctx,[corner,apex],"rgba(158,194,228,.7)",.7);
   line(ctx,[apex,tip],"rgba(204,231,255,.92)",1.25);
-  for(const z of [27.9,29.3,30.35]){worldLine(ctx,[[-2.65,0,z],[2.65,0,z]],"rgba(110,142,181,.9)",1.0);worldLine(ctx,[[0,-2.45,z],[0,2.45,z]],"rgba(145,182,224,.8)",.8)}
+  for(const z of [25.15,26.2,27.5]){worldLine(ctx,[[-2.65,0,z],[2.65,0,z]],"rgba(110,142,181,.9)",1.0);worldLine(ctx,[[0,-2.45,z],[0,2.45,z]],"rgba(145,182,224,.8)",.8)}
   ctx.restore();
-  [tip,project([0,0,31.3]),project([0,0,30.3])].forEach((p,i)=>{if(!p)return;glow(ctx,p[0],p[1],i===0?10:4,"rgba(155,201,244,.7)")});
+  [tip,project([0,0,30]),project([0,0,29])].forEach((p,i)=>{if(!p)return;glow(ctx,p[0],p[1],i===0?10:4,"rgba(155,201,244,.7)")});
  }
  function beaconLight(ctx,q,alpha=.86){
  const lo=box(q,q.h*.12).map(project),hi=box(q,q.h*.81).map(project);if(lo.some(p=>!p)||hi.some(p=>!p))return;
@@ -93,32 +121,43 @@
  function lightBeam(ctx,x,y,tx,ty,spread){ctx.save();ctx.filter='blur(12px)';let g=ctx.createLinearGradient(x,y,tx,ty);g.addColorStop(0,"rgba(110,142,181,.20)");g.addColorStop(.65,"rgba(110,142,181,.060)");g.addColorStop(1,"rgba(110,142,181,0)");ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-3,y);ctx.lineTo(tx-spread,ty);ctx.lineTo(tx+spread,ty);ctx.lineTo(x+3,y);ctx.closePath();ctx.fill();ctx.restore()}
  function drawBase(){
   b.setTransform(D,0,0,D,0,0);
-  if(poster.complete && poster.naturalWidth){
+  const t=viewport(),posterReady=poster.complete&&poster.naturalWidth;
+  if((t.poster>=.999||gpu)&&posterReady){
     b.fillStyle="#0a0a0d";b.fillRect(0,0,W,H);
-    const t=viewport();b.drawImage(poster,t.ox,t.oy,1366*t.scale,900*t.scale);
-    hero.dataset.buildings=String(scene.length);return;
+    b.drawImage(poster,t.ox,t.oy,1366*t.scale,900*t.scale);
+    hero.dataset.buildings=String(scene.length);
+    if(gpu){gpuCanvas.style.opacity=String(1-t.poster);if(t.poster<.999)gpu.render(t,W,H,D);}
+    return;
   }
   let bg=b.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#09090b");bg.addColorStop(.48,"#101014");bg.addColorStop(1,"#07070a");b.fillStyle=bg;b.fillRect(0,0,W,H);
   let haze=b.createRadialGradient(W*.68,H*.58,0,W*.68,H*.6,W*.5);haze.addColorStop(0,"rgba(86,110,142,.11)");haze.addColorStop(1,"rgba(0,0,0,0)");b.fillStyle=haze;b.fillRect(0,0,W,H);
-  for(const [x,y,tx,ty,sp] of [[.54,.75,.49,-.13,.061],[.78,.74,1.01,.04,.055],[.66,.59,.65,-.08,.031]])lightBeam(b,W*x,H*y,W*tx,H*ty,W*sp);
+  for(const [from,to,spread] of [[[-7,-1,2],[-9,-2,40],.060],[[6.4,4.7,7],[15,11,45],.055],[[0,0,18],[-1,0,43],.032]]){const p=project(from),q=project(to);if(p&&q)lightBeam(b,p[0],p[1],q[0],q[1],W*spread)}
+
   // street grid is projected in the same 3-dimensional coordinate space.
-  for(let i=-13;i<=13;i++){const n=i*2.7;worldLine(b,[[n,-38,.02],[n,38,.02]],"rgba(110,142,181,.105)",.48);worldLine(b,[[-38,n,.02],[38,n,.02]],"rgba(110,142,181,.105)",.48)}
-  for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++){if((i+j)%3!==0)continue;const p=project([i*2.7+1.3,j*2.7+1.3,.04]);if(p&&p[0]>=0&&p[0]<=W&&p[1]>=0&&p[1]<=H){b.fillStyle="rgba(130,159,192,.27)";b.fillRect(p[0],p[1],.85,.85)}}
-  let count=0;for(const q of scene){const p=project([q.x,q.y,q.h]);if(!p||p[0]<-W*.2||p[0]>W*1.2||p[1]>H+100)continue;if(q.type==="tower")tower(b);else boxFaces(b,q);count++}
-  levels=count;hero.dataset.buildings=String(count);
-  const beacon=scene.find(q=>q.type==="beacon");if(beacon){boxFaces(b,beacon,.44);beaconLight(b,beacon,.90);const p=project([beacon.x,beacon.y,beacon.h*.65]);if(p){glow(b,p[0],p[1],W*.07,"rgba(125,170,215,.70)");glow(b,p[0],p[1]+35,W*.045,"rgba(125,170,215,.55)")}}
+  for(let i=-19;i<=19;i++){const n=i*2.7;for(let off of [-.30,.30]){worldLine(b,[[n+off,-52,.02],[n+off,52,.02]],"rgba(110,142,181,.14)",.5);worldLine(b,[[-52,n+off,.02],[52,n+off,.02]],"rgba(110,142,181,.14)",.5)}}
+  seed=4881;for(let i=0;i<1100;i++){const a=Math.floor(rand()*36-18)*2.7+(rand()>.5?.34:-.34),v=rand()*96-48,p=project(i%2?[a,v,.045]:[v,a,.045]);if(p&&p[0]>=0&&p[0]<=W&&p[1]>=0&&p[1]<=H){const lum=Math.max(.12,Math.min(.6,25/p[2]));b.fillStyle="rgba(139,179,223,"+lum.toFixed(2)+")";b.fillRect(p[0],p[1],.85,.85)}}
+  let count=0;const ordered=scene.map(q=>({q,z:dot(sub([q.x,q.y,q.h*.22],C),F)})).sort((a,b)=>b.z-a.z);
+  for(const entry of ordered){const q=entry.q,p=project([q.x,q.y,q.h]);if(!p||p[0]<-W*.55||p[0]>W*1.55||p[1]>H+140||entry.z<2)continue;if(q.type==="tower")tower(b);else boxFaces(b,q);count++}
+  levels=count;hero.dataset.buildings=String(count);hero.dataset.sceneCount=String(scene.length);
+  const beacon=scene.find(q=>q.type==="beacon");if(beacon){const p=project([beacon.x,beacon.y,beacon.h*.47]);if(p){glow(b,p[0],p[1],W*.075,"rgba(128,177,232,.55)");glow(b,p[0],p[1]+22,W*.045,"rgba(143,190,242,.5)")}}
   seed=9871;for(let i=0;i<110;i++){let x=rand()*W,y=rand()*H*.80,a=.08+rand()*.15;b.fillStyle="rgba(162,185,213,"+a+")";b.fillRect(x,y,rand()>.96?1.7:.7,rand()>.96?1.7:.7)}
   // fine edge fog naturally gives the copy area contrast.
-  const fog=b.createLinearGradient(0,H,0,H*.53);fog.addColorStop(0,"rgba(0,0,0,.35)");fog.addColorStop(1,"rgba(0,0,0,0)");b.fillStyle=fog;b.fillRect(0,0,W,H);
+  const fog=b.createLinearGradient(0,H,0,H*.53);fog.addColorStop(0,"rgba(0,0,0,.48)");fog.addColorStop(1,"rgba(0,0,0,0)");b.fillStyle=fog;b.fillRect(0,0,W,H);
+  if(posterReady&&t.poster>0){b.save();b.globalAlpha=t.poster;b.drawImage(poster,t.ox,t.oy,1366*t.scale,900*t.scale);b.restore()}
  }
- poster.addEventListener("load",()=>{drawBase();request()});
- function resize(){const r=hero.getBoundingClientRect();W=Math.max(1,Math.round(r.width));H=Math.max(1,Math.round(r.height));D=Math.min(1.5,devicePixelRatio||1);for(const c of [base,fx]){c.width=Math.round(W*D);c.height=Math.round(H*D)}drawBase();request()}
+ poster.addEventListener("load",()=>{dirty=true;request()});
+ function resize(){const r=stage.getBoundingClientRect();W=Math.max(1,Math.round(r.width));H=Math.max(1,Math.round(r.height));D=Math.min(1.5,devicePixelRatio||1);for(const c of [base,fx]){c.width=Math.round(W*D);c.height=Math.round(H*D)}setCamera(progress);dirty=true;scrollTarget();request()}
  function closest(x,y){let best=null,min=Infinity;for(const q of scene){if(q.type==="tower")continue;let p=project([q.x,q.y,q.h*.61]);if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const d=Math.hypot(x-p[0],y-p[1]);if(d<min&&d<160){best=q;min=d}}return best}
  function request(){if(!frame)frame=requestAnimationFrame(render)}
- function pulseAt(x,y){if(reduced.matches||document.documentElement.dataset.motion==="off")return;const q=closest(x,y)||scene.find(q=>q.type==="beacon");pulses.push({x:q?.x||0,y:q?.y||0,start:performance.now()});hero.dataset.pulses=String((Number(hero.dataset.pulses)||0)+1);request()}
+ function pulseAt(x,y){if(disabled())return;const q=closest(x,y)||scene.find(q=>q.type==="beacon");pulses.push({x:q?.x||0,y:q?.y||0,start:performance.now()});hero.dataset.pulses=String((Number(hero.dataset.pulses)||0)+1);request()}
  function render(now){frame=0;if(!visible)return;f.setTransform(D,0,0,D,0,0);
-  if(reduced.matches||document.documentElement.dataset.motion==="off"){f.clearRect(0,0,W,H);return}
-  if(now-last<29){request();return}last=now;f.clearRect(0,0,W,H);
+  if(now-last<25){request();return}const dt=Math.min(.09,Math.max(.016,(now-last)/1000));last=now;
+  const noMotion=disabled();if(noMotion){target=0;progress=0}
+  else {progress+=(target-progress)*(1-Math.exp(-dt*12));if(Math.abs(target-progress)<.001)progress=target}
+  if(dirty||Math.abs(progress-drawnProgress)>.0015){setCamera(progress);const renderStart=performance.now();drawBase();hero.dataset.renderMs=(performance.now()-renderStart).toFixed(1);drawnProgress=progress;dirty=false}
+  f.clearRect(0,0,W,H);if(noMotion)return;
+  if(cameraState.exit>.997){request();return}
+
   let q=pointer?closest(px,py):scene.find(q=>q.type==="beacon");if(q){const a=.42+Math.sin(now*.0018)*.15;
    f.save();f.shadowColor="#8fb9e7";f.shadowBlur=10*D;
    const low=box(q).map(project),top=box(q,q.h).map(project);
@@ -135,7 +174,14 @@
   for(const p of pulses){let s=(now-p.start)/1800,r=s*24,a=(1-s)*.62,pts=[];for(let j=0;j<=96;j++){const t=2*Math.PI*j/96;pts.push(project([p.x+r*Math.cos(t),p.y+r*Math.sin(t),.1]))}f.save();f.shadowBlur=12*D;f.shadowColor="#6e8eb5";line(f,pts,"rgba(158,198,238,"+a+")",1.3);f.restore()}
   request();
  }
- hero.addEventListener("pointermove",e=>{const r=hero.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;pointer=e.pointerType!=="touch";hero.dataset.scan=String(Math.round(px))+","+Math.round(py);request()},{passive:true});
- hero.addEventListener("pointerleave",()=>{pointer=false;request()},{passive:true});hero.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,input,select,textarea"))return;const r=hero.getBoundingClientRect();pulseAt(e.clientX-r.left,e.clientY-r.top)},{passive:true});
- pulseButton?.addEventListener("click",()=>pulseAt(W*.76,H*.67));new ResizeObserver(resize).observe(hero);new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)request()},{rootMargin:"50px"}).observe(hero);new MutationObserver(request).observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]});reduced.addEventListener("change",request);resize();
+ stage.addEventListener("pointermove",e=>{const r=stage.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;pointer=e.pointerType!=="touch";hero.dataset.scan=String(Math.round(px))+","+Math.round(py);request()},{passive:true});
+ stage.addEventListener("pointerleave",()=>{pointer=false;request()},{passive:true});stage.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,input,select,textarea"))return;const r=stage.getBoundingClientRect();pulseAt(e.clientX-r.left,e.clientY-r.top)},{passive:true});
+ pulseButton?.addEventListener("click",()=>pulseAt(W*.76,H*.67));new ResizeObserver(resize).observe(stage);
+ new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible){scrollTarget();request()}},{rootMargin:"50px"}).observe(stage);
+ const resetMotion=()=>{dirty=true;scrollTarget()};
+ new MutationObserver(resetMotion).observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]});reduced.addEventListener("change",resetMotion);
+ window.addEventListener("scroll",scrollTarget,{passive:true});
+ window.addEventListener("lumenva-gpu-ready",()=>{try{gpu=window.LUMENVA_GPU?.create(gpuCanvas,scene)||null;hero.dataset.renderer=gpu?"webgl3d":"canvas3d"}catch(e){gpu=null;hero.dataset.renderer="canvas3d"}dirty=true;request()});
+ gpuCanvas?.addEventListener("webglcontextlost",e=>{e.preventDefault();gpu=null;hero.dataset.renderer="canvas3d";gpuCanvas.style.opacity="0";dirty=true;request()});
+ hero.dataset.renderer="canvas3d";resize();
 })();

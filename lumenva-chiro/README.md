@@ -12,3 +12,6 @@ See `design/DESIGN-city.md` for the reference extraction and QA. All project ima
 
 ## Refinamento visual (City Scan II)
 O panorama noturno foi reconstruído com 1.033 volumes arquitetônicos próprios, geometria projetada, iluminação volumétrica, fachadas e pós-processamento óptico. Imagem WebP original pré-renderizada para carregamento estável mesmo sem GPU; a camada Canvas projeta a geometria correspondente para destaque, scanner e pulsos interativos. O código de geração está em design/render-city.py (Python, Pillow, NumPy). Nenhum recurso gráfico da referência foi incorporado.
+
+## City flight / scroll 3D
+A abertura usa uma área fixada à viewport de 185svh no desktop. Os textos dissolvem-se e a câmera percorre uma trajetória Catmull-Rom em coordenadas reais de mundo: aproximação, órbita e subida visual à torre, com perspectiva e oclusão entre edifícios. A mesma trajetória controla o renderizador WebGL (Three.js local, licença MIT) e a projeção 3D Canvas em dispositivos sem WebGL; a imagem original serve apenas como quadro de abertura durante a transição inicial. Rolar para cima desfaz a viagem. O modo de movimento reduzido retira a pinagem e preserva os textos.
