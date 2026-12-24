@@ -28,17 +28,17 @@ for i,q in enumerate(data['cameras']):
  if not f.exists():continue
  im=Image.open(f).convert('RGB');base=np.asarray(im).astype(np.float32)
  # Lift the physically dark world into a soft filmic graphite sky.
- atmosphere=(8+4*np.exp(-((y-.38)/.46)**2))*np.exp(-base.mean(axis=2)/55)
+ atmosphere=(6+3*np.exp(-((y-.38)/.46)**2))*np.exp(-base.mean(axis=2)/55)
  base+=atmosphere[...,None]*np.array([.86,.94,1.06])
  # Remove the rendered ground horizon seam with graphite atmospheric floor.
- floor=(13+5*np.exp(-((y-.33)/.40)**2))[...,None]*np.array([.83,.93,1.07]);base=np.maximum(base,floor)
- for a,b,w,e in [([-7,-1,2],[-9,-2,42],.060,35),([6.4,4.7,7],[15,11,47],.055,41),([0,0,18],[-1,0,43],.037,16)]:
+ floor=(8+4*np.exp(-((y-.33)/.40)**2))[...,None]*np.array([.83,.93,1.07]);base=np.maximum(base,floor)
+ for a,b,w,e in [([-7,-1,2],[-9,-2,42],.060,27),([6.4,4.7,7],[15,11,47],.055,34),([0,0,18],[-1,0,43],.037,16)]:
   addbeam(q,base,a,b,w,e)
  addglow(q,base,[6.4,4.7,7.2],.028,32);addglow(q,base,[0,0,31.9],.012,19)
  # Slight soft optical bloom from bright actual mesh edges.
  bright=np.maximum(0,base-115);blur=np.asarray(Image.fromarray(bright.clip(0,255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.3))).astype(float)
- base+=blur*.50
- fade=1-.30*np.clip((y-.82)/.18,0,1);base*=fade[...,None]
+ base+=blur*.60
+ rad=np.sqrt((x-.59)**2+((y-.52)*.82)**2);fade=(1-.22*np.clip((rad-.14)/.70,0,1))*(1-.18*np.clip((y-.80)/.20,0,1));base*=fade[...,None]
  outim=Image.fromarray(base.clip(0,255).astype('uint8')).resize((1080,711),Image.Resampling.LANCZOS)
  outim.save(out/f'{i:03}.webp',quality=91,method=4)
 print(f'Finished {len(list(out.glob("*.webp")))} true rendered camera frames')

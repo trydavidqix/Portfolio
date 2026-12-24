@@ -6,14 +6,14 @@
  const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
  const keys=[
   {p:0,eye:[28,-40,30],look:[0,0,14],anchor:[.6662,.55],focal:1300},
-  {p:.22,eye:[23,-38,34],look:[0,0,15.2],anchor:[.64,.55],focal:1300},
-  {p:.49,eye:[10,-30,42],look:[0,0,18.3],anchor:[.56,.54],focal:1300},
-  {p:.76,eye:[-9,-22,44],look:[0,0,21.5],anchor:[.51,.53],focal:1300},
-  {p:1,eye:[-21,-11,42],look:[0,0,25],anchor:[.50,.50],focal:1300}
+  {p:.22,eye:[23,-38,34],look:[0,0,15.8],anchor:[.64,.55],focal:1250},
+  {p:.49,eye:[10,-30,42],look:[0,0,20.2],anchor:[.56,.53],focal:1140},
+  {p:.76,eye:[-9,-24,44],look:[0,0,22.2],anchor:[.51,.53],focal:1150},
+  {p:1,eye:[-21,-13,42],look:[0,0,24],anchor:[.50,.50],focal:1200}
  ];
  function spline(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)}
  function at(p){p=clamp(p);let i=0;while(i<keys.length-2 && p>keys[i+1].p)i++;let a=keys[Math.max(0,i-1)],b=keys[i],c=keys[i+1],d=keys[Math.min(i+2,keys.length-1)],t=(p-b.p)/(c.p-b.p);
-  return {eye:b.eye.map((x,j)=>spline(a.eye[j],x,c.eye[j],d.eye[j],t)),look:b.look.map((x,j)=>spline(a.look[j],x,c.look[j],d.look[j],t)),anchor:b.anchor.map((x,j)=>spline(a.anchor[j],x,c.anchor[j],d.anchor[j],t)),focal:mix(b.focal,c.focal,t),progress:p,text:1-smooth(.025,.43,p),rail:1-smooth(.015,.25,p),poster:0,exit:smooth(.80,1,p)};
+  return {eye:b.eye.map((x,j)=>spline(a.eye[j],x,c.eye[j],d.eye[j],t)),look:b.look.map((x,j)=>spline(a.look[j],x,c.look[j],d.look[j],t)),anchor:b.anchor.map((x,j)=>spline(a.anchor[j],x,c.anchor[j],d.anchor[j],t)),focal:spline(a.focal,b.focal,c.focal,d.focal,t),progress:p,text:1-smooth(.025,.43,p),rail:1-smooth(.015,.25,p),poster:0,exit:smooth(.88,1,p)};
  }
  function frame(w,h,p){const q=at(p),mobile=w<791,s=mobile?Math.max(w/1366,h*mix(.64,1.14,smooth(0,.35,p))/900):Math.max(w/1366,h/900);
   let cx=mobile?w*mix(.62,.50,smooth(0,.72,p)):w*q.anchor[0],cy=mobile?mix(Math.max(h*.07,0)+(495-25)*s,h*.53,smooth(0,.35,p)):h*q.anchor[1];

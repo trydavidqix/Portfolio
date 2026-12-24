@@ -20,11 +20,11 @@ def material(m):
  # Emissive ribs have no stochastic indirect bounce noise.
  is_surface=m['name'] in ['Obsidian glass','Graphite massing','Roof / concrete','Roadbed']
  geom=nt.nodes.new('ShaderNodeNewGeometry');dot=nt.nodes.new('ShaderNodeVectorMath');dot.operation='DOT_PRODUCT';dot.inputs[1].default_value=(.34,-.53,.77);nt.links.new(geom.outputs['Normal'],dot.inputs[0])
- shade=nt.nodes.new('ShaderNodeMath');shade.operation='MULTIPLY_ADD';shade.inputs[1].default_value=.38;shade.inputs[2].default_value=.68;nt.links.new(dot.outputs['Value'],shade.inputs[0])
- cam=nt.nodes.new('ShaderNodeCameraData');fade=nt.nodes.new('ShaderNodeMapRange');fade.clamp=True;fade.inputs['From Min'].default_value=38;fade.inputs['From Max'].default_value=120;fade.inputs['To Min'].default_value=1;fade.inputs['To Max'].default_value=.06;nt.links.new(cam.outputs['View Distance'],fade.inputs['Value'])
+ shade=nt.nodes.new('ShaderNodeMath');shade.operation='MULTIPLY_ADD';shade.inputs[1].default_value=.30;shade.inputs[2].default_value=.60;nt.links.new(dot.outputs['Value'],shade.inputs[0])
+ cam=nt.nodes.new('ShaderNodeCameraData');fade=nt.nodes.new('ShaderNodeMapRange');fade.clamp=True;fade.inputs['From Min'].default_value=38;fade.inputs['From Max'].default_value=105;fade.inputs['To Min'].default_value=1;fade.inputs['To Max'].default_value=.035;nt.links.new(cam.outputs['View Distance'],fade.inputs['Value'])
  mul=nt.nodes.new('ShaderNodeMath');mul.operation='MULTIPLY';nt.links.new(shade.outputs[0],mul.inputs[0]);nt.links.new(fade.outputs['Result'],mul.inputs[1])
  em.inputs['Color'].default_value=(*rgb(m['color'] if is_surface else m['emit']),1)
- strength=nt.nodes.new('ShaderNodeMath');strength.operation='MULTIPLY';strength.inputs[1].default_value=(1.03 if is_surface else m['strength']*1.35);nt.links.new(mul.outputs[0],strength.inputs[0]);nt.links.new(strength.outputs[0],em.inputs['Strength'])
+ strength=nt.nodes.new('ShaderNodeMath');strength.operation='MULTIPLY';strength.inputs[1].default_value=(1.03 if is_surface else m['strength']*1.25);nt.links.new(mul.outputs[0],strength.inputs[0]);nt.links.new(strength.outputs[0],em.inputs['Strength'])
  nt.links.new(em.outputs[0],out.inputs['Surface']);a.diffuse_color=(*rgb(m['color']),1);return a
 mats={m['name']:material(m) for m in d['materials']}
 for g in d['groups']:

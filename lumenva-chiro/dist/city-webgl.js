@@ -7,19 +7,19 @@ function create(canvas,world){
  catch{return null}
  let shaderFailed=false;if(renderer.debug){renderer.debug.checkShaderErrors=true;renderer.debug.onShaderError=()=>{shaderFailed=true}}
  renderer.setClearColor(0x0b1019,1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;
- const scene=new THREE.Scene();scene.background=new THREE.Color(0x090d15);scene.fog=new THREE.FogExp2(0x090d15,.009);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x080a0f);scene.fog=new THREE.FogExp2(0x080b12,.0125);
  const camera=new THREE.PerspectiveCamera(42,1,.2,210);camera.up.set(0,0,1);
  const model=window.LUMENVA_MESH.build(world);
- const mats=new Map(model.materials.map(m=>[m.name,new THREE.MeshStandardMaterial({color:m.color,emissive:m.emit,emissiveIntensity:m.strength*1.18,metalness:m.metal,roughness:m.rough,side:THREE.DoubleSide})]));
+ const mats=new Map(model.materials.map(m=>[m.name,new THREE.MeshStandardMaterial({color:m.color,emissive:m.emit,emissiveIntensity:m.strength*1.12,metalness:m.metal,roughness:m.rough,side:THREE.DoubleSide})]));
  for(const part of model.groups){
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(part.positions,3));g.setIndex(part.indices);g.computeVertexNormals();g.computeBoundingSphere();
   const mesh=new THREE.Mesh(g,mats.get(part.name));mesh.name=part.name;scene.add(mesh);
  }
- const hemi=new THREE.HemisphereLight(0xb4d0f7,0x080c13,1.25);scene.add(hemi);
+ const hemi=new THREE.HemisphereLight(0xc0d4e5,0x080a10,.8);scene.add(hemi);
  function light(hex,intensity,x,y,z){const d=new THREE.DirectionalLight(hex,intensity);d.position.set(x,y,z);scene.add(d)}
- light(0xa6c8ff,1.6,16,-21,48);light(0x699eff,.9,-24,17,30);light(0x84b9ff,.60,13,12,16);
+ light(0xc0d7f0,1.35,16,-21,48);light(0x6488ba,.76,-24,17,30);light(0x8eb4de,.45,13,12,16);
  function shaft(from,to,r,opacity){const a=new THREE.Vector3(...from),b=new THREE.Vector3(...to),v=b.clone().sub(a);
-  const object=new THREE.Mesh(new THREE.CylinderGeometry(r,.02,v.length(),24,1,true),new THREE.ShaderMaterial({uniforms:{tint:{value:new THREE.Color(0x6080b5)},density:{value:opacity*.72}},transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,
+  const object=new THREE.Mesh(new THREE.CylinderGeometry(r,.02,v.length(),24,1,true),new THREE.ShaderMaterial({uniforms:{tint:{value:new THREE.Color(0x7b98ba)},density:{value:opacity*.58}},transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,
  vertexShader:`varying vec3 vNormal;varying vec3 vView;varying vec2 vUV;void main(){vUV=uv;vec4 p=modelViewMatrix*vec4(position,1.0);vNormal=normalize(normalMatrix*normal);vView=-p.xyz;gl_Position=projectionMatrix*p;}`,
  fragmentShader:`uniform vec3 tint;uniform float density;varying vec3 vNormal;varying vec3 vView;varying vec2 vUV;void main(){float radial=pow(abs(dot(normalize(vNormal),normalize(vView))),3.2);float ends=smoothstep(0.0,0.12,vUV.y)*(1.0-smoothstep(0.45,1.0,vUV.y));gl_FragColor=vec4(tint,density*radial*ends);}`
  }));
@@ -37,7 +37,7 @@ function create(canvas,world){
    vec3 bright(vec2 UV){vec3 z=texture2D(tScene,UV).rgb;float l=max(z.r,max(z.g,z.b));return z*smoothstep(.22,.85,l);}
    void main(){vec3 base=texture2D(tScene,vUV).rgb;vec3 glow=bright(vUV)*.13;
     for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 dir=vec2(cos(a),sin(a))*texel;glow+=bright(vUV+dir*3.0)*.05+bright(vUV+dir*8.0)*.026+bright(vUV+dir*12.0)*.007;}
-    float vign=1.0-.17*length(vUV-vec2(.55,.55));vec3 col=(base+glow*.48)*vign;gl_FragColor=vec4(col/(1.0+col*.57),1.0);
+    float radius=length((vUV-vec2(.59,.52))*vec2(1.0,.8));float vign=1.0-.34*smoothstep(.15,.83,radius);vec3 col=(base+glow*.63)*vign;col=mix(col,vec3(dot(col,vec3(.2126,.7152,.0722))),.08);col+=vec3(.003,.004,.006)*(1.0-smoothstep(.05,.4,max(col.r,max(col.g,col.b))));gl_FragColor=vec4(col/(1.0+col*.47),1.0);
     #include <colorspace_fragment>
    }`,depthTest:false,depthWrite:false,toneMapped:false
  });screen.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),material));

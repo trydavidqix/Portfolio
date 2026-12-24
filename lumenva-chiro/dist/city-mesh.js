@@ -4,14 +4,14 @@
 "use strict";
 const TAU=Math.PI*2;
 const materials=[
- {name:"Obsidian glass",color:0x172b42,emit:0x07121e,strength:.15,metal:.45,rough:.27},
- {name:"Graphite massing",color:0x1b2b3c,emit:0x080c14,strength:.06,metal:.34,rough:.46},
- {name:"Roof / concrete",color:0x2a3c50,emit:0x0d1522,strength:.09,metal:.2,rough:.45},
- {name:"Distant blue steel",color:0x28405d,emit:0x46668b,strength:.32,metal:.4,rough:.36},
- {name:"Structural frame",color:0x607a99,emit:0x90b9e8,strength:.75,metal:.38,rough:.31},
- {name:"Luminous crown",color:0x9ec9fa,emit:0x9ec9fa,strength:1.22,metal:.15,rough:.27},
- {name:"Light ribbon",color:0x6da9e5,emit:0x83c1ff,strength:1.8,metal:.1,rough:.38},
- {name:"City lights",color:0x6f96bf,emit:0x7bb3ee,strength:1.25,metal:.08,rough:.45},
+ {name:"Obsidian glass",color:0x172332,emit:0x070b12,strength:.12,metal:.57,rough:.23},
+ {name:"Graphite massing",color:0x111922,emit:0x070a10,strength:.08,metal:.32,rough:.55},
+ {name:"Roof / concrete",color:0x18202d,emit:0x090d16,strength:.07,metal:.25,rough:.52},
+ {name:"Distant blue steel",color:0x314454,emit:0x425f7b,strength:.23,metal:.4,rough:.36},
+ {name:"Structural frame",color:0x6a8098,emit:0x90b7dd,strength:.67,metal:.38,rough:.31},
+ {name:"Luminous crown",color:0xb3d4f0,emit:0xa2c8e9,strength:1.02,metal:.15,rough:.27},
+ {name:"Light ribbon",color:0x8cb5df,emit:0x93c1ed,strength:1.58,metal:.1,rough:.38},
+ {name:"City lights",color:0x7696b6,emit:0x91bde5,strength:1.10,metal:.08,rough:.45},
  {name:"Roadbed",color:0x080c13,emit:0x05070c,strength:.08,metal:.12,rough:.52}
 ];
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{let m=Math.hypot(...a)||1;return a.map(v=>v/m)};
@@ -55,6 +55,18 @@ function build(world){
    let podium=h>5?Math.min(1.0,h*.16):.18;
    box(q.x,q.y,q.w*1.1,q.d*1.1,0,podium,1,2,.08);
    if(h>4){let [RA,RB]=box(q.x,q.y,q.w*.67,q.d*.67,h,.16+Math.min(.5,h*.04),2,2,.06);loop(RB,.013,3);if(rand()>.62){tube([q.x,q.y,h+.31],[q.x,q.y,h+.85],.021,4);box(q.x,q.y,.09,.09,h+.83,.06,7,7,.01)}}
+  }
+  // Recessed mechanical housings and terrace outlines break up the roof slabs
+  // near the camera without changing the existing city plan or tower.
+  if(!far && h>3.1 && !beacon && q.detail>.40){
+   const aw=q.w*.28,ad=q.d*.46,ah=Math.min(.38,h*.052);
+   const cx=q.x-q.w*.23,cy=q.y+q.d*.17;
+   const [,roof]=box(cx,cy,aw,ad,h+.02,ah,1,2,.035);
+   loop(roof,.009,3);
+   if(q.detail>.72)for(let k=0;k<4;k++){
+    const z=h+.045+ah*k/5;
+    tube([cx-aw*.38,cy-ad*.51,z],[cx+aw*.38,cy-ad*.51,z],.007,3);
+   }
   }
   if(detail||beacon){
    const floors=Math.min(42,Math.floor(h/.38));
@@ -104,6 +116,17 @@ function build(world){
  for(let k=0;k<F-8;k+=8)for(let j=0;j<N-4;j+=4){
   tube(floors[k].o[j],floors[k+8].o[j+4],.020,4);
   tube(floors[k].o[j+4],floors[k+8].o[j],.016,3);
+ }
+ // Delicate vertical façade fins and selective illuminated bridge bands.
+ for(let k=0;k<F;k+=4){
+  const a=floors[k],b=floors[Math.min(k+4,F)];
+  for(const j of [1,5,9,13,15])tube(a.o[j],b.o[j],.009,3);
+  if(k===16||k===32||k===48){
+   for(let j=0;j<N-1;j++){
+    const u=a.o[j],v=a.o[j+1];
+    tube([u[0],u[1],u[2]+.025],[v[0],v[1],v[2]+.025],.013,5);
+   }
+  }
  }
  const top=floors[F];for(let j=0;j<N-1;j++)face([top.i[j],top.i[j+1],top.o[j+1],top.o[j]],2);
  for(let j of [0,4,8,12,16])tube(top.o[j],[0,0,28.8],.032,5);
