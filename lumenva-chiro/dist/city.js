@@ -6,8 +6,10 @@
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  let W=1366,H=900,D=1,scene=[],visible=true,frame=0,last=0,px=0,py=0,pointer=false,pulses=[],scanTarget=null,levels=0;
  const vec=(x,y,z)=>[x,y,z],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>a.map(v=>v/Math.hypot(...a));
- const C=vec(28,-40,24),F=unit(sub(vec(0,0,11),C)),R=unit(cross(F,[0,0,1])),U=cross(R,F);
- function project(v){const d=sub(v,C),z=dot(d,F);if(z<1.6)return null;const small=W<780,cx=small?W*.61:W*.67,cy=small?H*.46:H*.61,s=small?Math.min(H*.76,W*1.46):H*1.25;return [cx+s*dot(d,R)/z,cy-s*dot(d,U)/z,z]}
+ const C=vec(28,-40,30),F=unit(sub(vec(0,0,14),C)),R=unit(cross(F,[0,0,1])),U=cross(R,F);
+ const poster=new Image();poster.src="assets/city-cinematic.webp?v=3";
+ function viewport(){const small=W<791;const scale=small?Math.max(W/1366,H*.64/900):Math.max(W/1366,H/900);return {scale,ox:small?W*.62-910*scale:(W-1366*scale)/2,oy:small?Math.max(0,H*.07-25*scale):Math.max(0,(H-900*scale)/2)}}
+ function project(v){const d=sub(v,C),z=dot(d,F);if(z<3)return null;const t=viewport();return [t.ox+(910+1300*dot(d,R)/z)*t.scale,t.oy+(495-1300*dot(d,U)/z)*t.scale,z]}
  let seed=873122;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  function buildWorld(){
@@ -26,7 +28,7 @@
   scene.push({x:0,y:0,h:28.1,w:3.1,d:2.9,lum:1.2,r:0,detail:1,type:"tower"});
   scene.sort((a,b)=>dot(sub([b.x,b.y,b.h*.20],C),F)-dot(sub([a.x,a.y,a.h*.20],C),F));
  }
- buildWorld();
+ if(Array.isArray(window.LUMENVA_CITY_GEOMETRY)){scene=window.LUMENVA_CITY_GEOMETRY;}else buildWorld();
  function polygon(ctx,points,fill,stroke,width=1){if(points.some(p=>!p))return;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
  function line(ctx,points,color,width=.6){if(points.length<2||points.some(p=>!p))return;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
  function worldLine(ctx,arr,c,w){line(ctx,arr.map(project),c,w)}
@@ -91,6 +93,11 @@
  function lightBeam(ctx,x,y,tx,ty,spread){ctx.save();ctx.filter='blur(12px)';let g=ctx.createLinearGradient(x,y,tx,ty);g.addColorStop(0,"rgba(110,142,181,.20)");g.addColorStop(.65,"rgba(110,142,181,.060)");g.addColorStop(1,"rgba(110,142,181,0)");ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-3,y);ctx.lineTo(tx-spread,ty);ctx.lineTo(tx+spread,ty);ctx.lineTo(x+3,y);ctx.closePath();ctx.fill();ctx.restore()}
  function drawBase(){
   b.setTransform(D,0,0,D,0,0);
+  if(poster.complete && poster.naturalWidth){
+    b.fillStyle="#0a0a0d";b.fillRect(0,0,W,H);
+    const t=viewport();b.drawImage(poster,t.ox,t.oy,1366*t.scale,900*t.scale);
+    hero.dataset.buildings=String(scene.length);return;
+  }
   let bg=b.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#09090b");bg.addColorStop(.48,"#101014");bg.addColorStop(1,"#07070a");b.fillStyle=bg;b.fillRect(0,0,W,H);
   let haze=b.createRadialGradient(W*.68,H*.58,0,W*.68,H*.6,W*.5);haze.addColorStop(0,"rgba(86,110,142,.11)");haze.addColorStop(1,"rgba(0,0,0,0)");b.fillStyle=haze;b.fillRect(0,0,W,H);
   for(const [x,y,tx,ty,sp] of [[.54,.75,.49,-.13,.061],[.78,.74,1.01,.04,.055],[.66,.59,.65,-.08,.031]])lightBeam(b,W*x,H*y,W*tx,H*ty,W*sp);
@@ -104,14 +111,23 @@
   // fine edge fog naturally gives the copy area contrast.
   const fog=b.createLinearGradient(0,H,0,H*.53);fog.addColorStop(0,"rgba(0,0,0,.35)");fog.addColorStop(1,"rgba(0,0,0,0)");b.fillStyle=fog;b.fillRect(0,0,W,H);
  }
+ poster.addEventListener("load",()=>{drawBase();request()});
  function resize(){const r=hero.getBoundingClientRect();W=Math.max(1,Math.round(r.width));H=Math.max(1,Math.round(r.height));D=Math.min(1.5,devicePixelRatio||1);for(const c of [base,fx]){c.width=Math.round(W*D);c.height=Math.round(H*D)}drawBase();request()}
- function closest(x,y){let best=null,min=Infinity;for(const q of scene){if(q.type==="tower")continue;let p=project([q.x,q.y,q.h*.61]);if(!p)continue;const d=Math.hypot(x-p[0],y-p[1]);if(d<min&&d<160){best=q;min=d}}return best}
+ function closest(x,y){let best=null,min=Infinity;for(const q of scene){if(q.type==="tower")continue;let p=project([q.x,q.y,q.h*.61]);if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const d=Math.hypot(x-p[0],y-p[1]);if(d<min&&d<160){best=q;min=d}}return best}
  function request(){if(!frame)frame=requestAnimationFrame(render)}
  function pulseAt(x,y){if(reduced.matches||document.documentElement.dataset.motion==="off")return;const q=closest(x,y)||scene.find(q=>q.type==="beacon");pulses.push({x:q?.x||0,y:q?.y||0,start:performance.now()});hero.dataset.pulses=String((Number(hero.dataset.pulses)||0)+1);request()}
  function render(now){frame=0;if(!visible)return;f.setTransform(D,0,0,D,0,0);
   if(reduced.matches||document.documentElement.dataset.motion==="off"){f.clearRect(0,0,W,H);return}
   if(now-last<29){request();return}last=now;f.clearRect(0,0,W,H);
-  let q=pointer?closest(px,py):scene.find(q=>q.type==="beacon");if(q){boxFaces(f,q,.65+Math.sin(now*.0018)*.16);beaconLight(f,q,.57+Math.sin(now*.0018)*.19);const p=project([q.x,q.y,q.h*.72]);if(p)glow(f,p[0],p[1],W*.025,"rgba(146,189,233,.5)")}
+  let q=pointer?closest(px,py):scene.find(q=>q.type==="beacon");if(q){const a=.42+Math.sin(now*.0018)*.15;
+   f.save();f.shadowColor="#8fb9e7";f.shadowBlur=10*D;
+   const low=box(q).map(project),top=box(q,q.h).map(project);
+   for(let j=0;j<4;j++)line(f,[low[j],top[j]],"rgba(158,201,246,"+a+")",.92);
+   polygon(f,top,null,"rgba(175,213,252,"+(a+.2)+")",.8);
+   for(let i=1;i<Math.floor(q.h/.55);i++){let p=box(q,i*.55).map(project);line(f,[p[0],p[1],p[2]],"rgba(150,185,225,"+(a*.28)+")",.52)}
+   f.restore();
+   const p=project([q.x,q.y,q.h*.65]);if(p)glow(f,p[0],p[1],Math.min(50,W*.035),"rgba(146,189,233,.32)")
+  }
   // illuminated scan sweeps across the city floor.
   const scanZ=(now*.0011)%28-14;let p1=project([-17,scanZ,.06]),p2=project([17,scanZ,.06]);if(p1&&p2){f.save();f.shadowColor="#6e8eb5";f.shadowBlur=7*D;line(f,[p1,p2],"rgba(110,142,181,.22)",1);f.restore()}
   if(pointer){f.beginPath();f.arc(px,py,15,0,Math.PI*2);f.strokeStyle="rgba(151,187,224,.36)";f.lineWidth=.8;f.stroke()}

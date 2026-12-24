@@ -22,3 +22,26 @@ dialog{background:#131313;color:#ededed;border:1px solid #343434;border-radius:1
 @media(max-width:790px){.hero-content{bottom:97px}}@media(max-width:400px){.hero-content{bottom:88px}}
 @media(max-width:790px) and (max-height:700px){.hero{height:max(650px,100svh)}.hero-content{bottom:83px}.hero h1{font-size:clamp(36px,9vw,42px)}.hero-copy{font-size:14px;margin:17px 0 18px}.announcement{margin-bottom:15px}.hero-content .eyebrow{margin-bottom:13px}}
 @media(min-width:791px){.city-vignette{background:linear-gradient(90deg,#0009 0%,#0007 32%,#0001 53%,transparent 80%),linear-gradient(0deg,#0004,transparent 23%)}}
+/* V2 optical city: same camera framing as the architectural study; blue brand color preserved. */
+@media(min-width:791px){
+.city-background{background:#0b0c0f url('assets/city-cinematic.webp?v=3') center center/cover no-repeat}
+.city-vignette{background:linear-gradient(90deg,rgba(0,0,0,.24),rgba(0,0,0,.12) 36%,transparent 63%),linear-gradient(0deg,#0005,transparent 16%)}
+.hero-content{bottom:100px;max-width:665px}
+.hero h1{font-size:clamp(47px,4.1vw,70px);letter-spacing:-.06em;line-height:.96}
+.hero-copy{margin:28px 0 29px;max-width:545px}
+.navwrap{background:transparent}
+#navlinks{gap:clamp(15px,2.1vw,30px);padding-inline:19px;min-height:50px}
+.hero-stats{gap:40px}
+}
+@media(max-width:790px){.hero h1{font-size:clamp(38px,8.5vw,63px)}}
+@media(max-width:400px){.hero h1{font-size:39px}}
+@media(max-width:790px) and (max-height:700px){.hero h1{font-size:clamp(35px,8.5vw,39px)}}
+@media(min-width:791px){.hero{height:max(700px,100svh)}.hero-content{bottom:clamp(92px,11.1vh,110px)}}
+/* Side-by-side review corrections: center the pill, lower the title, shorten paragraph gap. */
+@media(min-width:1051px){
+#navlinks{position:absolute;left:50%;transform:translateX(-50%);gap:clamp(15px,2.1vw,30px)}
+.hero-copy{margin-top:19px;margin-bottom:29px;max-width:530px}
+.announcement{margin-bottom:26px}
+.hero-content .eyebrow{margin-bottom:24px}
+}
+@media(min-width:1051px) and (max-width:1279px){.header-end .available{display:none}}
