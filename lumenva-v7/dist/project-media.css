@@ -1,0 +1,32 @@
+/* Original repository assets, kept as authored. */
+.project-visual.original-turbocut,.project-visual.original-dailyvlog,.project-visual.original-teacher{height:238px;align-items:center;padding:18px 14px 34px;gap:12px}
+.project-visual.original-turbocut{background:radial-gradient(ellipse at 60% 40%,#242424,#1A1A1A 75%)}
+.project-visual.original-dailyvlog{background:radial-gradient(ellipse at center,#242424,#1A1A1A 80%)}
+.project-visual.original-teacher{background:radial-gradient(ellipse at center,#242424,#1A1A1A 80%)}
+.project-visual.original-turbocut img{position:relative;width:100%;height:auto;max-height:180px;object-fit:contain;filter:drop-shadow(0 11px 20px #00000088);border-radius:8px}
+.original-dailyvlog .app-icon{position:absolute;top:15px;left:15px;width:50px;height:50px;z-index:2;border-radius:12px;box-shadow:0 6px 18px #00000066}
+.original-dailyvlog .app-screen{position:relative;width:auto;height:184px;max-width:39%;object-fit:contain;border-radius:12px;box-shadow:0 8px 18px #00000066}
+.original-teacher img{position:relative;width:min(37%,108px);height:auto;filter:drop-shadow(0 12px 20px #00000066)}
+.project-visual .visual-label{z-index:3;font-size:10px}
+.game-feature{align-items:center}
+.game-gallery{min-width:0}
+.game-art.real-game-art{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;position:relative;margin:0;background:#131313;overflow:hidden}
+.real-game-art img{height:100%;width:100%;object-fit:contain;display:block}
+.real-game-art .art-caption{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:10px;letter-spacing:.045em;padding:11px 13px;background:#000000E8}
+#gameImageCaption{font-weight:750;color:#6E8EB5;text-align:right}
+.game-thumbnails{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:8px}
+.game-thumbnails button{padding:0;display:block;text-align:left;background:#131313;color:#BEBEBE;border:1px solid #242424;border-radius:8px;overflow:hidden;cursor:pointer;transition:border-color .15s,background .15s}
+.game-thumbnails button img{width:100%;height:64px;object-fit:cover;display:block}
+.game-thumbnails button span{display:block;font:600 11px/1.3 system-ui;padding:8px;white-space:normal}
+.game-thumbnails button.selected{border-color:var(--amber);background:#242424;color:#EDEDED}
+.game-thumbnails button:hover{border-color:#6E8EB5}
+.media-source{color:#A9A9A9;margin:11px 0 0;font-size:12px}
+.scene-original{position:absolute;top:44px;right:28px;width:clamp(150px,17vw,255px);z-index:3;display:none;background:#131313DA;border:1px solid #353535;border-radius:9px;overflow:hidden;pointer-events:none;box-shadow:0 10px 24px #00000066}
+.scene-original img{width:100%;height:92px;object-fit:contain;background:#131313}
+.scene-original span{display:block;font-size:9px;letter-spacing:.055em;font-weight:650;color:#BEBEBE;padding:6px 8px}
+.journey-stage[data-chapter="2"] .scene-original-labs,.journey-stage[data-chapter="3"] .scene-original-games,.journey-stage[data-chapter="4"] .scene-original-creator{display:block}
+@media(max-width:1060px){.scene-original{width:150px;right:16px}.scene-original img{height:65px}.scene-original span{font-size:8px}}
+@media(max-width:790px){.scene-original{display:none!important}.project-visual.original-turbocut,.project-visual.original-dailyvlog,.project-visual.original-teacher{height:220px}.game-art.real-game-art{aspect-ratio:16/10}.game-thumbnails button img{height:50px}.game-thumbnails button span{font-size:10px;padding:7px 5px}}
+@media(max-width:455px){.project-visual.original-turbocut,.project-visual.original-dailyvlog,.project-visual.original-teacher{height:230px}.real-game-art .art-caption{font-size:9px;padding:8px;gap:7px}.game-thumbnails{gap:5px}}
+.project-visual.original-turbocut,.project-visual.original-dailyvlog,.project-visual.original-teacher{background:radial-gradient(ellipse at center,#242424,#131313 76%)}
+.project-visual:before{opacity:.55}.game-art.real-game-art{background:#000000;border-color:#353535}.real-game-art .art-caption{background:#131313E8;color:#BEBEBE}#gameImageCaption{color:#EDEDED}.game-thumbnails button{background:#131313;border-color:#353535;color:#BEBEBE}.game-thumbnails button.selected{border-color:#6E8EB5;background:#242424;color:#EDEDED}.game-thumbnails button:hover{border-color:#6E8EB5}.scene-original{background:#131313;border-color:#353535}.scene-original img{background:#000000}.scene-original span{color:#BEBEBE}

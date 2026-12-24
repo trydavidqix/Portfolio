@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumenva — Tecnologia &amp; criação digital</title>
+<meta name="description" content="Lumenva reúne estratégia digital, software, desenvolvimento de jogos e criação de conteúdo.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css?v=7">
+<script src="app.js?v=7" defer></script>
+<script src="project-media.js?v=7" defer></script>
+<script src="design.js?v=7" defer></script>
+<script type="module" src="signature.js?v=7"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i="skip">Saltar para conteúdo</a>
+<header class="site-header">
+<div class="navwrap">
+<a href="#home" class="brand" aria-label="Lumenva"><img src="assets/mark.svg" alt="" width="34" height="34"><span>lumenva<span class="brand-dot">.</span></span></a>
+<button id="menuToggle" aria-expanded="false" aria-controls="navlinks" class="menu-toggle" data-i="menu">Menu</button>
+<nav id="navlinks" aria-label="Navegação principal">
+<a href="#work" data-i="navWork">Projetos</a><a href="#agency" data-i="navServices">Serviços</a><a href="#creator">Creator</a><a href="#about" data-i="navAbout">Sobre</a><a href="#contact" class="nav-contact" data-i="navContact">Contato</a>
+</nav>
+<div class="languages" role="group" aria-label="Idioma"><button type="button" class="selected" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="fr" aria-pressed="false">FR</button></div>
+</div>
+</header>
+<main id="main">
+<section id="home" class="hero">
+<div class="hero-inner">
+  <div class="hero-meta"><span><span class="signal"></span> <span data-i="heroKicker">ESTÚDIO INDEPENDENTE · PORTUGAL</span></span><span class="hero-meta-right">CREATIVE TECHNOLOGY / 2026</span></div>
+  <div class="hero-orbit" aria-hidden="true">
+    <div class="orbit-grid"></div><div class="orbit-halo"></div>
+    <div class="orbit-object" id="orbitObject"><img id="signatureImage" src="assets/continuum.webp" alt="" fetchpriority="high"><canvas id="signatureCanvas" hidden></canvas></div>
+    <div class="orbit-annotation"><span>CONTINUUM</span><span>3D / LUMENVA</span></div>
+    <div class="portal" data-portal="games"><img src="assets/projects/mar-de-ambar-cover.webp" alt=""><span>MAR DE ÂMBAR / GAMES</span></div>
+    <div class="portal" data-portal="labs"><img src="assets/projects/turbocut-home.png" alt=""><span>TURBOCUT / LABS</span></div>
+    <div class="portal" data-portal="creator"><img src="assets/creator-banner.jpg" alt=""><span>DAVID WILLIAM / CREATOR</span></div>
+  </div>
+  <div class="hero-text">
+    <div class="brand-caption" data-i="heroCaption">TECNOLOGIA · DESIGN · CULTURA</div>
+    <h1 class="wordmark">lumenva<span>.</span></h1>
+    <div class="hero-statement"><h2 data-i="heroTitle">O futuro<br>em construção.</h2><p data-i="heroCopy">Somos um estúdio independente na interseção entre estratégia, software, jogos e criação digital.</p></div>
+    <div class="hero-actions"><a class="pill primary" href="#work" data-i="heroWork">Explorar projetos</a><a class="pill subtle" href="#contact" data-i="talk">Vamos conversar</a></div>
+  </div>
+</div>
+<nav id="divisions" class="hero-nav" aria-label="Divisões Lumenva">
+  <a href="#agency" data-portal-target="agency"><span class="nav-category">Agency</span><span data-i="agencyShort">Marketing, design e crescimento digital.</span><span class="nav-dot"></span></a>
+  <a href="#games" data-portal-target="games"><span class="nav-category">Games</span><span data-i="gamesShort">Mundos interativos e jogos indie.</span><span class="nav-dot"></span></a>
+  <a href="#labs" data-portal-target="labs"><span class="nav-category">Labs</span><span data-i="labsShort">Software, IA e automação.</span><span class="nav-dot"></span></a>
+  <a href="#creator" data-portal-target="creator"><span class="nav-category">Creator</span><span data-i="creatorShort">UGC, streaming e parcerias.</span><span class="nav-dot"></span></a>
+</nav>
+</section>
+<section id="work" class="work-intro container"><span class="eyebrow" data-i="workKicker">PROJETOS SELECIONADOS</span><div><h2 data-i="workTitle">Construindo<br><span>novos mundos.</span></h2><p data-i="workCopy">Da primeira linha de código ao universo jogável. Explore o que estamos desenvolvendo.</p></div></section>
+<section id="games" class="games-section"><div class="game-feature"><div class="game-gallery depth-surface" aria-label="Imagens originais de Mar de Âmbar">
+  <div class="gallery-heading"><span>LUMENVA GAMES</span><strong>Mar de Âmbar</strong><span class="status" data-i="dev">EM DESENVOLVIMENTO</span></div>
+  <figure class="game-art real-game-art"><img id="gameImage" src="assets/projects/mar-de-ambar-cover.webp" alt="Porto das Velas" width="1600" height="666" loading="lazy"><figcaption class="art-caption"><span data-i="originalScreen">IMAGEM ORIGINAL DO PROJETO</span><span id="gameImageCaption" data-i="shotPort">Porto das Velas</span></figcaption></figure>
+  <div class="game-thumbnails" role="group" aria-label="Escolher imagem do jogo">
+    <button type="button" class="selected" aria-pressed="true" data-shot="cover" data-src="assets/projects/mar-de-ambar-cover.webp"><img src="assets/projects/mar-de-ambar-cover.webp" alt="" width="1600" height="666" loading="lazy"><span data-i="shotPort">Porto das Velas</span></button>
+    <button type="button" aria-pressed="false" data-shot="voo" data-src="assets/projects/mar-de-ambar-voo.webp"><img src="assets/projects/mar-de-ambar-voo.webp" alt="" width="1000" height="626" loading="lazy"><span data-i="shotFlight">Voo</span></button>
+    <button type="button" aria-pressed="false" data-shot="roupas" data-src="assets/projects/mar-de-ambar-roupas.webp"><img src="assets/projects/mar-de-ambar-roupas.webp" alt="" width="1600" height="604" loading="lazy"><span data-i="shotOutfits">Personagens</span></button>
+    <button type="button" aria-pressed="false" data-shot="kart" data-src="assets/projects/mar-de-ambar-kart.webp"><img src="assets/projects/mar-de-ambar-kart.webp" alt="" width="1000" height="626" loading="lazy"><span data-i="shotKart">Kart</span></button>
+  </div>
+  <p class="media-source" data-i="sourceGame">Imagens do README oficial do projeto; desenvolvimento em curso.</p>
+</div><div class="game-info container"><p class="eyebrow"><span class="tag amber">GAMES</span><span class="status" data-i="dev">EM DESENVOLVIMENTO</span></p><h2>Mar de Âmbar</h2><p class="game-sub" data-i="gameSub">A raposa que pescou um menino.</p><p class="lead" data-i="gameCopy">Uma aventura 3D de exploração por ilhas, sobre amizade, descobertas e os segredos do mar. Um projeto independente da Lumenva Games, ainda em desenvolvimento.</p><div class="game-facts"><span data-i="gameFact1">Aventura 3D</span><span data-i="gameFact2">Exploração</span><span data-i="gameFact3">Jogo indie</span></div><a class="button secondary" href="#contact" data-i="gameCta">Falar sobre o jogo</a></div></div></section>
+<section id="labs" class="container section labs-section"><div class="section-head"><div><p class="eyebrow"><span class="tag purple">LABS</span></p><h2 data-i="labsTitle">Experimentar. Criar. Evoluir.</h2></div><p data-i="labsCopy">Projetos próprios que exploram como o software pode tornar tarefas do dia a dia mais simples.</p></div><div class="project-grid">
+<article class="project depth-surface"><div class="project-visual original-turbocut"><img src="assets/projects/turbocut-home.png" alt="Tela inicial original do TurboCut" width="1440" height="480" loading="lazy"><span class="visual-label" data-i="originalScreen">IMAGEM ORIGINAL DO PROJETO</span></div><div class="project-content"><span class="status" data-i="dev">EM DESENVOLVIMENTO</span><h3>TurboCut</h3><p data-i="tc">Ferramenta de edição e criação de cortes para conteúdos curtos.</p></div></article>
+<article class="project depth-surface"><div class="project-visual original-dailyvlog"><img class="app-icon" src="assets/projects/dailyvlog-camera.webp" alt="Ícone DailyVlog" width="512" height="512" loading="lazy"><img class="app-screen" src="assets/projects/dailyvlog-dividida.png" alt="DailyVlog: captura dividida" width="402" height="844" loading="lazy"><img class="app-screen" src="assets/projects/dailyvlog-flutuante.png" alt="DailyVlog: captura flutuante" width="402" height="844" loading="lazy"><span class="visual-label" data-i="originalScreen">IMAGEM ORIGINAL DO PROJETO</span></div><div class="project-content"><span class="status" data-i="dev">EM DESENVOLVIMENTO</span><h3>DailyVlog</h3><p data-i="dv">Projeto de captura sincronizada de vídeo horizontal e vertical no iOS.</p></div></article>
+<article class="project depth-surface"><div class="project-visual original-teacher"><img src="assets/projects/teacher-en.svg" alt="TeacherEN" width="120" height="120" loading="lazy"><img src="assets/projects/teacher-fr.svg" alt="TeacherFR" width="120" height="120" loading="lazy"><span class="visual-label" data-i="originalIdentity">IDENTIDADES DO PORTFÓLIO</span></div><div class="project-content"><span class="status" data-i="dev">EM DESENVOLVIMENTO</span><h3>TeacherEN / TeacherFR</h3><p data-i="teacher">Experiências de tutoria por voz para praticar inglês e francês.</p></div></article>
+</div><a class="text-link" href="https://davidwilliamdot.vercel.app/" target="_blank" rel="noopener noreferrer" data-i="portfolio">Ver outros projetos no portfólio</a></section>
+<section id="creator" class="container section creator-section"><div class="section-head"><div><p class="eyebrow"><span class="tag purple">CREATOR</span></p><h2 data-i="creatorTitle">Criação que conecta.</h2></div><p data-i="creatorCopy">David William combina criação de conteúdo, streaming e desenvolvimento de jogos, com experiências autênticas sobre tecnologia e cultura gamer.</p></div><div class="creator-feature depth-surface"><img src="assets/creator-banner.jpg" alt="David William – UGC Creator, Streamer, Indie Game Developer"><div class="creator-bottom"><div><h3>David William</h3><p>UGC Creator · Streamer · Indie Game Developer</p><p data-i="creatorLocation">Portugal · Conteúdo em português e inglês</p></div><div class="actions"><a class="button primary" href="https://davidwilliamdot.vercel.app/" target="_blank" rel="noopener noreferrer" data-i="creatorPortfolio">Portfólio &amp; mídia kit</a><a class="button secondary" href="https://linktr.ee/davidwilliamdot" target="_blank" rel="noopener noreferrer" data-i="creatorNetworks">Redes sociais</a></div></div></div></section>
+<section id="agency" class="band agency-section"><div class="container split"><div><p class="eyebrow"><span class="tag cyan">AGENCY</span></p><h2 data-i="agencyTitle">Construir presença.<br><span>Gerar impacto.</span></h2><p class="lead" data-i="agencyCopy">A frente de estratégia digital da Lumenva conecta marcas às pessoas certas, com experiências web e processos mais eficientes.</p><a class="button secondary" href="#contact" data-i="agencyCta">Conversar sobre um projeto</a></div><div class="services"><article><h3 data-i="service1">Marketing digital</h3><p data-i="service1d">Estratégia, anúncios Meta e Google, conteúdo e otimização.</p></article><article><h3 data-i="service2">Websites &amp; plataformas</h3><p data-i="service2d">Sites responsivos, experiências digitais e presença de marca.</p></article><article><h3 data-i="service3">Automação &amp; CRM</h3><p data-i="service3d">Integrações, atendimento e fluxos que economizam tempo.</p></article></div></div></section>
+<section id="about" class="band about-section"><div class="container split about"><div><p class="eyebrow" data-i="aboutKicker">SOBRE A LUMENVA</p><h2 data-i="aboutTitle">Construímos com propósito.</h2></div><div><p class="lead" data-i="aboutCopy">Lumenva é a casa dos projetos de David William: uma empresa de tecnologia e criação digital que reúne serviços para marcas, experimentação de software, jogos independentes e conteúdo.</p><p data-i="aboutCopy2">Trabalhamos a partir de Portugal, com uma visão internacional e uma abordagem prática: aprender, criar e melhorar continuamente cada projeto.</p><a href="https://www.linkedin.com/in/trydavidqix/" class="text-link" target="_blank" rel="noopener noreferrer" data-i="linkedin">Conhecer o fundador no LinkedIn</a></div></div></section>
+<section id="contact" class="contact"><div class="container contact-inner"><div><p class="eyebrow" data-i="contactKicker">O PRÓXIMO PROJETO</p><h2 data-i="contactTitle">Vamos construir algo<br>extraordinário.</h2><p data-i="contactCopy">Conte-nos a sua ideia, projeto ou parceria.</p><a class="button primary" href="mailto:contato@lumenva.pt" data-i="sendEmail">Enviar e-mail</a><a class="email" href="mailto:contato@lumenva.pt">contato@lumenva.pt</a></div><img src="assets/mark.svg" alt="" class="contact-mark"></div></section>
+</main><footer><div class="container footer-inner"><a class="brand" href="#home"><img src="assets/mark.svg" alt="" width="30" height="30">LUMENVA<span class="brand-dot">.</span></a><span data-i="footer">© 2026 Lumenva · Portugal</span><div class="footer-controls"><button type="button" class="motion-button" id="motionToggle" aria-pressed="false" data-i="journeyMotion">Reduzir movimento</button><a href="#home" class="text-link" data-i="back">Voltar ao início</a></div></div></footer>
+</body></html>
