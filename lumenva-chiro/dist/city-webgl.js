@@ -10,16 +10,19 @@ function create(canvas,world){
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x090d15);scene.fog=new THREE.FogExp2(0x090d15,.009);
  const camera=new THREE.PerspectiveCamera(42,1,.2,210);camera.up.set(0,0,1);
  const model=window.LUMENVA_MESH.build(world);
- const mats=new Map(model.materials.map(m=>[m.name,new THREE.MeshStandardMaterial({color:m.color,emissive:m.emit,emissiveIntensity:m.strength*1.45,metalness:m.metal,roughness:m.rough,side:THREE.DoubleSide})]));
+ const mats=new Map(model.materials.map(m=>[m.name,new THREE.MeshStandardMaterial({color:m.color,emissive:m.emit,emissiveIntensity:m.strength*1.18,metalness:m.metal,roughness:m.rough,side:THREE.DoubleSide})]));
  for(const part of model.groups){
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(part.positions,3));g.setIndex(part.indices);g.computeVertexNormals();g.computeBoundingSphere();
   const mesh=new THREE.Mesh(g,mats.get(part.name));mesh.name=part.name;scene.add(mesh);
  }
  const hemi=new THREE.HemisphereLight(0xb4d0f7,0x080c13,1.25);scene.add(hemi);
  function light(hex,intensity,x,y,z){const d=new THREE.DirectionalLight(hex,intensity);d.position.set(x,y,z);scene.add(d)}
- light(0xa6c8ff,2.1,16,-21,48);light(0x699eff,1.35,-24,17,30);light(0x84b9ff,.60,13,12,16);
+ light(0xa6c8ff,1.6,16,-21,48);light(0x699eff,.9,-24,17,30);light(0x84b9ff,.60,13,12,16);
  function shaft(from,to,r,opacity){const a=new THREE.Vector3(...from),b=new THREE.Vector3(...to),v=b.clone().sub(a);
-  const object=new THREE.Mesh(new THREE.CylinderGeometry(r,.02,v.length(),24,1,true),new THREE.MeshBasicMaterial({color:0x5377ae,transparent:true,opacity,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+  const object=new THREE.Mesh(new THREE.CylinderGeometry(r,.02,v.length(),24,1,true),new THREE.ShaderMaterial({uniforms:{tint:{value:new THREE.Color(0x6080b5)},density:{value:opacity*.72}},transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`varying vec3 vNormal;varying vec3 vView;varying vec2 vUV;void main(){vUV=uv;vec4 p=modelViewMatrix*vec4(position,1.0);vNormal=normalize(normalMatrix*normal);vView=-p.xyz;gl_Position=projectionMatrix*p;}`,
+ fragmentShader:`uniform vec3 tint;uniform float density;varying vec3 vNormal;varying vec3 vView;varying vec2 vUV;void main(){float radial=pow(abs(dot(normalize(vNormal),normalize(vView))),3.2);float ends=smoothstep(0.0,0.12,vUV.y)*(1.0-smoothstep(0.45,1.0,vUV.y));gl_FragColor=vec4(tint,density*radial*ends);}`
+ }));
   object.position.copy(a.clone().add(b).multiplyScalar(.5));object.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());scene.add(object)
  }
  shaft([-7,-1,2],[-9,-2,42],3.8,.045);shaft([6.4,4.7,7],[15,11,47],4.6,.045);shaft([0,0,18],[-1,0,43],2.7,.025);
@@ -33,8 +36,8 @@ function create(canvas,world){
   fragmentShader:`uniform sampler2D tScene;uniform vec2 texel;varying vec2 vUV;
    vec3 bright(vec2 UV){vec3 z=texture2D(tScene,UV).rgb;float l=max(z.r,max(z.g,z.b));return z*smoothstep(.22,.85,l);}
    void main(){vec3 base=texture2D(tScene,vUV).rgb;vec3 glow=bright(vUV)*.13;
-    for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 dir=vec2(cos(a),sin(a))*texel;glow+=bright(vUV+dir*3.0)*.05+bright(vUV+dir*8.0)*.026+bright(vUV+dir*15.0)*.013;}
-    float vign=1.0-.17*length(vUV-vec2(.55,.55));vec3 col=(base+glow*.92)*vign;gl_FragColor=vec4(col/(1.0+col*.57),1.0);
+    for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 dir=vec2(cos(a),sin(a))*texel;glow+=bright(vUV+dir*3.0)*.05+bright(vUV+dir*8.0)*.026+bright(vUV+dir*12.0)*.007;}
+    float vign=1.0-.17*length(vUV-vec2(.55,.55));vec3 col=(base+glow*.48)*vign;gl_FragColor=vec4(col/(1.0+col*.57),1.0);
     #include <colorspace_fragment>
    }`,depthTest:false,depthWrite:false,toneMapped:false
  });screen.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),material));

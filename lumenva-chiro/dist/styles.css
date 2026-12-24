@@ -76,3 +76,30 @@ html[data-motion=off] .hero{height:auto}html[data-motion=off] .hero-stage{positi
 /* Loading only: same first render rather than a different model. */
 .city-background{background:#0b0e14 url('assets/city-volume/000.webp?v=2') center center/cover no-repeat}
 @media(max-width:790px){.city-background{background-position:66% 0;background-size:auto 78%}}
+/* Short desktop windows and embedded previews must not scroll the controls
+   out of a taller-than-viewport sticky stage before the actual flight starts. */
+@media(min-width:791px){
+ .hero-stage{min-height:0;height:100svh}
+}
+@media(min-width:791px) and (max-height:740px){
+ :root{--head:60px}
+ .navwrap{height:60px}
+ .hero-stage .hero-content{bottom:72px;max-width:620px}
+ .hero-stage .announcement{margin-bottom:16px}
+ .hero-stage .eyebrow{margin-bottom:14px}
+ .hero-stage h1{font-size:clamp(34px,6.3vh,53px);line-height:.98}
+ .hero-stage .hero-copy{font-size:clamp(14px,2.4vh,16px);line-height:1.42;margin:16px 0 17px;max-width:520px}
+ .hero-stage .actions .button{min-height:43px;padding-block:9px}
+ .hero-bottom{min-height:48px}
+}
+@media(min-width:791px) and (max-height:560px){
+ .hero-stage .hero-content{bottom:61px}
+ .hero-stage .announcement{margin-bottom:10px;font-size:12px;padding-block:3px}
+ .hero-stage .eyebrow{margin-bottom:10px;font-size:11px}
+ .hero-stage h1{font-size:clamp(30px,7.2vh,41px)}
+ .hero-stage .hero-copy{font-size:14px;line-height:1.36;margin:12px 0 12px}
+ .hero-stage .actions .button{min-height:36px;padding:8px 18px;font-size:12px}
+ .hero-bottom{min-height:44px}
+}
+@media(max-width:790px) and (max-height:700px){.hero-stage{min-height:0;height:100svh}.hero{height:172svh}}
+html[data-motion=off] .hero{height:auto}
