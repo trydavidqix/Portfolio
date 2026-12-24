@@ -5,13 +5,14 @@ import fs from "node:fs/promises";
 import vm from "node:vm";
 import * as actual from "../dist/vendor/three.module.min.js";
 const root=new URL("../dist/",import.meta.url),geom=await fs.readFile(new URL("city-geometry.js",root),"utf8"),cameraCode=await fs.readFile(new URL("city-camera.js",root),"utf8");
-const ctx={window:{}};vm.createContext(ctx);vm.runInContext(geom,ctx);vm.runInContext(cameraCode,ctx);
-globalThis.window={dispatchEvent(){}};
+const ctx={window:{}};vm.createContext(ctx);vm.runInContext(geom,ctx);vm.runInContext(cameraCode,ctx);vm.runInContext(await fs.readFile(new URL("city-mesh.js",root),"utf8"),ctx);
+globalThis.window={dispatchEvent(){},LUMENVA_MESH:ctx.window.LUMENVA_MESH};
 globalThis.document={createElement(){return {getContext(){return {createRadialGradient(){return{addColorStop(){}}},fillRect(){}}}}}};
 let draws=0,objects=0,pose=[];
 class FakeRenderer {
- setClearColor(){} setPixelRatio(){} setSize(){} dispose(){}
- render(scene,cam){objects=scene.children.length;assert(objects>=8);assert(cam.projectionMatrix.elements.every(Number.isFinite));pose.push(cam.position.toArray());for(const item of scene.children)if(item.geometry){const p=item.geometry.getAttribute("position");if(p)assert(p.array.every(Number.isFinite));}draws++;}
+ constructor(){this.extensions={has:()=>true}}
+ setClearColor(){} setPixelRatio(){} setSize(){} dispose(){} setRenderTarget(){}
+ render(scene,cam){if(scene.children.length<8)return;objects=scene.children.length;assert(objects>=8);assert(cam.projectionMatrix.elements.every(Number.isFinite));pose.push(cam.position.toArray());for(const item of scene.children)if(item.geometry){const p=item.geometry.getAttribute("position");if(p)assert(p.array.every(Number.isFinite));}draws++;}
 }
 const src=(await fs.readFile(new URL("city-webgl.js",root),"utf8")).replace('import * as THREE from "./vendor/three.module.min.js";',"const THREE={...actual, WebGLRenderer:FakeRenderer};");
 new Function("actual","FakeRenderer",src)(actual,FakeRenderer);

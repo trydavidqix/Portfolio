@@ -62,5 +62,17 @@ dialog{background:#131313;color:#ededed;border:1px solid #343434;border-radius:1
 @media(max-width:790px){.hero{height:calc(max(650px,100svh) + 72svh)}.hero-stage{min-height:650px}.hero-stage .hero-content{bottom:97px}.hero-stage .hero-bottom{z-index:6}}
 @media(max-width:400px){.hero-stage .hero-content{bottom:88px}}
 @media(max-width:790px) and (max-height:700px){.hero-stage .hero-content{bottom:83px}}
-@media(prefers-reduced-motion:reduce){.hero{height:auto}.hero-stage{position:relative;--city-text:1!important;--city-rail:1!important;--city-exit:0!important;--city-lift:0px!important}.hero-stage[data-hide-text=true] .hero-content,.hero-stage[data-hide-rail=true] .hero-bottom{pointer-events:auto}}
+@media(prefers-reduced-motion:reduce){html:not([data-flight-opt-in=true]) .hero{height:auto}html:not([data-flight-opt-in=true]) .hero-stage{position:relative;--city-text:1!important;--city-rail:1!important;--city-exit:0!important;--city-lift:0px!important}html:not([data-flight-opt-in=true]) .hero-stage[data-hide-text=true] .hero-content,html:not([data-flight-opt-in=true]) .hero-stage[data-hide-rail=true] .hero-bottom{pointer-events:auto}}
 html[data-motion=off] .hero{height:auto}html[data-motion=off] .hero-stage{position:relative;--city-text:1!important;--city-rail:1!important;--city-exit:0!important;--city-lift:0px!important}
+/* The actual mesh or the original Blender camera frames occupy the entire stage. */
+.city-background{background:#090d15}
+#city-gpu{transition:none}
+
+.hero-interaction{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+#flightStart{color:#c3d9f0;font-weight:650;letter-spacing:.045em;border:1px solid #6e8eb560;border-radius:999px;padding:8px 13px;background:#172b4259;white-space:nowrap}
+#flightStart:hover{background:#6e8eb5;color:#000}
+@media(max-width:790px){.hero-interaction{gap:10px}#flightStart{padding:5px 10px;font-size:10px}.hero-interaction #pulseButton{font-size:9px;padding:5px 0}}
+
+/* Loading only: same first render rather than a different model. */
+.city-background{background:#0b0e14 url('assets/city-volume/000.webp?v=2') center center/cover no-repeat}
+@media(max-width:790px){.city-background{background-position:66% 0;background-size:auto 78%}}

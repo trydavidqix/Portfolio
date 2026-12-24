@@ -2,16 +2,36 @@
 (() => {
  const hero=document.querySelector(".hero"),stage=document.querySelector("#heroStage"),gpuCanvas=document.querySelector("#city-gpu"),base=document.querySelector("#city-base"),fx=document.querySelector("#city-fx"),pulseButton=document.querySelector("#pulseButton");
  if(!hero||!stage||!base||!fx||!window.LUMENVA_CAMERA)return;
- const b=base.getContext("2d",{alpha:false}),f=fx.getContext("2d");if(!b||!f)return;
+ const b=base.getContext("2d",{alpha:true}),f=fx.getContext("2d");if(!b||!f)return;
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  let W=1366,H=900,D=1,scene=[],visible=true,frame=0,last=0,px=0,py=0,pointer=false,pulses=[],levels=0,progress=0,target=0,drawnProgress=-1,cameraState=null,gpu=null,dirty=true,lastRender=0;
  const vec=(x,y,z)=>[x,y,z],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>a.map(v=>v/Math.hypot(...a));
  let C=vec(28,-40,30),F=unit(sub(vec(0,0,14),C)),R=unit(cross(F,[0,0,1])),U=cross(R,F);
- const poster=new Image();poster.src="assets/city-cinematic.webp?v=3";
+ const poster=new Image();poster.src="assets/city-volume/000.webp?v=2";
+ const frames=new Array(31),ready=new Set();let filmFailed=false;
+ function loadFrame(i){if(i<0||i>30||frames[i])return;const im=new Image();frames[i]=im;im.decoding="async";im.onload=()=>{ready.add(i);if(Math.abs(progress*30-i)<2.5){dirty=true;request()}};im.onerror=()=>{filmFailed=true;dirty=true;request()};im.src="assets/city-volume/"+String(i).padStart(3,"0")+".webp?v=2"}
+ loadFrame(0);loadFrame(1);loadFrame(2);
+ let preloadStarted=false;
+ function preloadFlight(){if(preloadStarted)return;preloadStarted=true;for(let i=3;i<31;i++)loadFrame(i)}
+ poster.addEventListener("load",preloadFlight);
+ const frameAt=(i)=>{if(ready.has(i))return i;for(let j=1;j<=30;j++){if(ready.has(i-j))return i-j;if(ready.has(i+j))return i+j}return -1};
+ function paintFilm(p,t){
+  const n=Math.max(0,Math.min(30,p*30)),a=Math.round(n),z=Math.min(30,a+1);
+  for(let i=a-2;i<=z+3;i++)loadFrame(i);
+  const k=frameAt(a);if(k<0)return false;const ref=camera.frame(960,632,k/30),scale=t.pixelFocal/ref.pixelFocal,ox=t.cx-ref.cx*scale,oy=t.cy-ref.cy*scale;
+  b.fillStyle="#0a0c12";b.fillRect(0,0,W,H);
+  b.drawImage(frames[k],ox,oy,960*scale,632*scale);
+  hero.dataset.frame=String(k);hero.dataset.sceneCount=String(scene.length);hero.dataset.renderer="blender3d-scroll";return true;
+ }
  const camera=window.LUMENVA_CAMERA;
- const disabled=()=>reduced.matches||document.documentElement.dataset.motion==="off";
+ const disabled=()=>document.documentElement.dataset.motion==="off"||(reduced.matches&&document.documentElement.dataset.flightOptIn!=="true");
  function setCamera(p){
-  cameraState=camera.frame(W,H,p);C=cameraState.eye;F=unit(sub(cameraState.look,C));R=unit(cross(F,[0,0,1]));U=cross(R,F);
+  cameraState=camera.frame(W,H,p);
+  if(gpu&&pointer&&!disabled()&&p<.12){const f=1-camera.smooth(0,.12,p);
+   const dx=(px/W-.5)*1.3*f,dy=(py/H-.5)*.8*f;
+   cameraState.eye=[cameraState.eye[0]+dx,cameraState.eye[1]+dx*.55,cameraState.eye[2]+dy];
+  }
+  C=cameraState.eye;F=unit(sub(cameraState.look,C));R=unit(cross(F,[0,0,1]));U=cross(R,F);
   hero.dataset.progress=p.toFixed(3);hero.dataset.camera=C.map(v=>v.toFixed(2)).join(",");
   hero.dataset.cameraLook=cameraState.look.map(v=>v.toFixed(2)).join(",");
   stage.style.setProperty("--city-text",cameraState.text.toFixed(4));
@@ -121,14 +141,14 @@
  function lightBeam(ctx,x,y,tx,ty,spread){ctx.save();ctx.filter='blur(12px)';let g=ctx.createLinearGradient(x,y,tx,ty);g.addColorStop(0,"rgba(110,142,181,.20)");g.addColorStop(.65,"rgba(110,142,181,.060)");g.addColorStop(1,"rgba(110,142,181,0)");ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-3,y);ctx.lineTo(tx-spread,ty);ctx.lineTo(tx+spread,ty);ctx.lineTo(x+3,y);ctx.closePath();ctx.fill();ctx.restore()}
  function drawBase(){
   b.setTransform(D,0,0,D,0,0);
-  const t=viewport(),posterReady=poster.complete&&poster.naturalWidth;
-  if((t.poster>=.999||gpu)&&posterReady){
-    b.fillStyle="#0a0a0d";b.fillRect(0,0,W,H);
-    b.drawImage(poster,t.ox,t.oy,1366*t.scale,900*t.scale);
-    hero.dataset.buildings=String(scene.length);
-    if(gpu){gpuCanvas.style.opacity=String(1-t.poster);if(t.poster<.999)gpu.render(t,W,H,D);}
-    return;
+  const t=viewport(),posterReady=false;
+  if(gpu){
+    try{gpu.render(t,W,H,D);gpuCanvas.style.opacity="1";hero.dataset.renderer="webgl3d";hero.dataset.meshTriangles=String(gpu.triangleCount);hero.dataset.sceneCount=String(scene.length);return}
+    catch(e){gpu.dispose?.();gpu=null;gpuCanvas.style.opacity="0";hero.dataset.renderer="blender3d-scroll"}
   }
+  if(paintFilm(progress,t))return;
+  if(!filmFailed){b.clearRect(0,0,W,H);return}
+  // A third, lightweight perspective path is available on network failure.
   let bg=b.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#09090b");bg.addColorStop(.48,"#101014");bg.addColorStop(1,"#07070a");b.fillStyle=bg;b.fillRect(0,0,W,H);
   let haze=b.createRadialGradient(W*.68,H*.58,0,W*.68,H*.6,W*.5);haze.addColorStop(0,"rgba(86,110,142,.11)");haze.addColorStop(1,"rgba(0,0,0,0)");b.fillStyle=haze;b.fillRect(0,0,W,H);
   for(const [from,to,spread] of [[[-7,-1,2],[-9,-2,40],.060],[[6.4,4.7,7],[15,11,45],.055],[[0,0,18],[-1,0,43],.032]]){const p=project(from),q=project(to);if(p&&q)lightBeam(b,p[0],p[1],q[0],q[1],W*spread)}
@@ -158,7 +178,7 @@
   f.clearRect(0,0,W,H);if(noMotion)return;
   if(cameraState.exit>.997){request();return}
 
-  let q=pointer?closest(px,py):scene.find(q=>q.type==="beacon");if(q){const a=.42+Math.sin(now*.0018)*.15;
+  let q=pointer?closest(px,py):scene.find(q=>q.type==="beacon");if(q&&progress<.7){const a=.42+Math.sin(now*.0018)*.15;
    f.save();f.shadowColor="#8fb9e7";f.shadowBlur=10*D;
    const low=box(q).map(project),top=box(q,q.h).map(project);
    for(let j=0;j<4;j++)line(f,[low[j],top[j]],"rgba(158,201,246,"+a+")",.92);
@@ -174,14 +194,25 @@
   for(const p of pulses){let s=(now-p.start)/1800,r=s*24,a=(1-s)*.62,pts=[];for(let j=0;j<=96;j++){const t=2*Math.PI*j/96;pts.push(project([p.x+r*Math.cos(t),p.y+r*Math.sin(t),.1]))}f.save();f.shadowBlur=12*D;f.shadowColor="#6e8eb5";line(f,pts,"rgba(158,198,238,"+a+")",1.3);f.restore()}
   request();
  }
- stage.addEventListener("pointermove",e=>{const r=stage.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;pointer=e.pointerType!=="touch";hero.dataset.scan=String(Math.round(px))+","+Math.round(py);request()},{passive:true});
- stage.addEventListener("pointerleave",()=>{pointer=false;request()},{passive:true});stage.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,input,select,textarea"))return;const r=stage.getBoundingClientRect();pulseAt(e.clientX-r.left,e.clientY-r.top)},{passive:true});
+ stage.addEventListener("pointermove",e=>{const r=stage.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;pointer=e.pointerType!=="touch";if(gpu&&progress<.12)dirty=true;hero.dataset.scan=String(Math.round(px))+","+Math.round(py);request()},{passive:true});
+ stage.addEventListener("pointerleave",()=>{pointer=false;if(gpu)dirty=true;request()},{passive:true});stage.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,input,select,textarea"))return;const r=stage.getBoundingClientRect();pulseAt(e.clientX-r.left,e.clientY-r.top)},{passive:true});
  pulseButton?.addEventListener("click",()=>pulseAt(W*.76,H*.67));new ResizeObserver(resize).observe(stage);
  new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible){scrollTarget();request()}},{rootMargin:"50px"}).observe(stage);
  const resetMotion=()=>{dirty=true;scrollTarget()};
  new MutationObserver(resetMotion).observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]});reduced.addEventListener("change",resetMotion);
  window.addEventListener("scroll",scrollTarget,{passive:true});
- window.addEventListener("lumenva-gpu-ready",()=>{try{gpu=window.LUMENVA_GPU?.create(gpuCanvas,scene)||null;hero.dataset.renderer=gpu?"webgl3d":"canvas3d"}catch(e){gpu=null;hero.dataset.renderer="canvas3d"}dirty=true;request()});
- gpuCanvas?.addEventListener("webglcontextlost",e=>{e.preventDefault();gpu=null;hero.dataset.renderer="canvas3d";gpuCanvas.style.opacity="0";dirty=true;request()});
- hero.dataset.renderer="canvas3d";resize();
+ const flightStart=document.querySelector("#flightStart"),flightLink=document.querySelector(".scroll-marker");
+ function startFlight(e){e?.preventDefault();if(e?.detail)e.currentTarget?.blur();if(disabled())window.dispatchEvent(new Event("lumenva-enable-flight"));
+  const range=Math.max(1,hero.offsetHeight-stage.clientHeight),top=window.scrollY+hero.getBoundingClientRect().top;
+  window.scrollTo({top:top+range*.66,behavior:"smooth"});
+ }
+ flightStart?.addEventListener("click",startFlight);flightLink?.addEventListener("click",startFlight);
+ function updateFlightLabel(){if(!flightStart)return;const lang=document.documentElement.lang;
+  flightStart.textContent=disabled()?(lang==="en"?"ENABLE 3D FLIGHT":lang==="fr"?"ACTIVER LE VOL 3D":"ATIVAR VOO 3D"):(lang==="en"?"TAKE THE 3D FLIGHT":lang==="fr"?"VOIR LE VOL 3D":"VER VOO 3D");
+ }
+ new MutationObserver(updateFlightLabel).observe(document.documentElement,{attributes:true,attributeFilter:["data-motion","data-flight-opt-in","lang"]});updateFlightLabel();
+ function startGPU(){if(gpu)return;try{gpu=window.LUMENVA_GPU?.create(gpuCanvas,scene)||null;hero.dataset.renderer=gpu?"webgl3d":"blender3d-scroll"}catch(e){gpu=null;hero.dataset.renderer="blender3d-scroll"}dirty=true;request()}
+ window.addEventListener("lumenva-gpu-ready",startGPU);if(window.LUMENVA_GPU)startGPU();
+ gpuCanvas?.addEventListener("webglcontextlost",e=>{e.preventDefault();gpu=null;hero.dataset.renderer="blender3d-scroll";gpuCanvas.style.opacity="0";dirty=true;request()});
+ hero.dataset.renderer="blender3d-scroll";resize();
 })();
