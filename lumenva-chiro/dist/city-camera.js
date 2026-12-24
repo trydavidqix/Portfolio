@@ -7,8 +7,9 @@
  const keys=[
   {p:0,eye:[28,-40,30],look:[0,0,14],anchor:[.6662,.55],focal:1300},
   {p:.22,eye:[23,-38,34],look:[0,0,15.8],anchor:[.64,.55],focal:1250},
-  {p:.49,eye:[10,-30,42],look:[0,0,20.2],anchor:[.56,.53],focal:1140},
-  {p:.76,eye:[-9,-24,44],look:[0,0,22.2],anchor:[.51,.53],focal:1150},
+  {p:.43,eye:[20,-18,31],look:[0,0,18.3],anchor:[.55,.53],focal:1190},
+  {p:.64,eye:[11.5,-8.2,25.5],look:[0,0,18.6],anchor:[.52,.52],focal:1125},
+  {p:.79,eye:[2,-12,30],look:[0,0,20.8],anchor:[.51,.53],focal:1115},
   {p:1,eye:[-21,-13,42],look:[0,0,24],anchor:[.50,.50],focal:1200}
  ];
  function spline(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)}

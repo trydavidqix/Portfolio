@@ -7,9 +7,9 @@
  let W=1366,H=900,D=1,scene=[],visible=true,frame=0,last=0,px=0,py=0,pointer=false,pulses=[],levels=0,progress=0,target=0,drawnProgress=-1,cameraState=null,gpu=null,dirty=true,lastRender=0;
  const vec=(x,y,z)=>[x,y,z],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>a.map(v=>v/Math.hypot(...a));
  let C=vec(28,-40,30),F=unit(sub(vec(0,0,14),C)),R=unit(cross(F,[0,0,1])),U=cross(R,F);
- const poster=new Image();poster.src="assets/city-volume/000.webp?v=3";
+ const poster=new Image();poster.src="assets/city-volume/000.webp?v=4";
  const frames=new Array(31),ready=new Set();let filmFailed=false;
- function loadFrame(i){if(i<0||i>30||frames[i])return;const im=new Image();frames[i]=im;im.decoding="async";im.onload=()=>{ready.add(i);if(Math.abs(progress*30-i)<2.5){dirty=true;request()}};im.onerror=()=>{filmFailed=true;dirty=true;request()};im.src="assets/city-volume/"+String(i).padStart(3,"0")+".webp?v=3"}
+ function loadFrame(i){if(i<0||i>30||frames[i])return;const im=new Image();frames[i]=im;im.decoding="async";im.onload=()=>{ready.add(i);if(Math.abs(progress*30-i)<2.5){dirty=true;request()}};im.onerror=()=>{filmFailed=true;dirty=true;request()};im.src="assets/city-volume/"+String(i).padStart(3,"0")+".webp?v=4"}
  loadFrame(0);loadFrame(1);loadFrame(2);
  let preloadStarted=false;
  function preloadFlight(){if(preloadStarted)return;preloadStarted=true;for(let i=3;i<31;i++)loadFrame(i)}
@@ -22,7 +22,7 @@
   const k=frameAt(a);if(k<0)return false;const ref=camera.frame(960,632,k/30),scale=t.pixelFocal/ref.pixelFocal,ox=t.cx-ref.cx*scale,oy=t.cy-ref.cy*scale;
   b.fillStyle="#0a0c12";b.fillRect(0,0,W,H);
   b.drawImage(frames[k],ox,oy,960*scale,632*scale);
-  hero.dataset.frame=String(k);hero.dataset.sceneCount=String(scene.length);hero.dataset.renderer="blender3d-scroll";return true;
+  hero.dataset.frame=String(k);hero.dataset.sceneCount=String(scene.length);hero.dataset.workstations="384";hero.dataset.cityLit=String(scene.filter(q=>q.type!=="tower").length);hero.dataset.renderer="blender3d-scroll";return true;
  }
  const camera=window.LUMENVA_CAMERA;
  const readout=document.querySelector("#flightReadout"),flightPhase=document.querySelector("#flightPhase"),flightHint=document.querySelector("#flightHint"),flightPercent=document.querySelector("#flightPercent");
@@ -45,9 +45,11 @@
   const show=p>.40&&p<.94&&!disabled();
   stage.style.setProperty("--flight-opacity",show?(camera.smooth(.41,.55,p)*(1-camera.smooth(.86,.94,p))).toFixed(3):"0");
   stage.style.setProperty("--flight-progress",p.toFixed(4));
-  if(readout){const l=document.documentElement.lang,phase=p<.47?0:p<.78?1:2;
-   const strings=l==="en"?["Approach","Orbit","Panorama","SCROLL TO EXPLORE"]:l==="fr"?["Approche","Orbite","Panorama","DÉFILER POUR EXPLORER"]:["Aproximação","Órbita","Panorama","ROLE PARA EXPLORAR"];
-   flightPhase.textContent=strings[phase];flightHint.textContent=strings[3];flightPercent.textContent=String(Math.round(p*100)).padStart(2,"0")+"%";
+  if(readout){const l=document.documentElement.lang,phase=p<.46?0:p<.78?1:2;
+   const strings=l==="en"?["Approach","Workspaces","Panorama","SCROLL TO EXPLORE"]:l==="fr"?["Approche","Bureaux","Panorama","DÉFILER POUR EXPLORER"]:["Aproximação","Escritórios","Panorama","ROLE PARA EXPLORAR"];
+   const levels=window.LUMENVA_MESH?.officeLevels(p)||[],lit=levels.filter(v=>v>.50).length;
+   hero.dataset.officeLit=String(lit);hero.dataset.officeStates=levels.map(v=>v>.50?"1":"0").join("");
+   flightPhase.textContent=strings[phase];flightHint.textContent=phase===1?(l==="en"?lit+"/64 FLOORS LIT":l==="fr"?lit+"/64 ÉTAGES ÉCLAIRÉS":lit+"/64 ANDARES ACESOS"):strings[3];flightPercent.textContent=String(Math.round(p*100)).padStart(2,"0")+"%";
   }
  }
  function viewport(){return cameraState||camera.frame(W,H,0)}
@@ -152,7 +154,7 @@
   b.setTransform(D,0,0,D,0,0);
   const t=viewport(),posterReady=false;
   if(gpu){
-    try{gpu.render(t,W,H,D);gpuCanvas.style.opacity="1";hero.dataset.renderer="webgl3d";hero.dataset.meshTriangles=String(gpu.triangleCount);hero.dataset.sceneCount=String(scene.length);return}
+    try{gpu.render(t,W,H,D);gpuCanvas.style.opacity="1";hero.dataset.renderer="webgl3d";hero.dataset.meshTriangles=String(gpu.triangleCount);hero.dataset.sceneCount=String(scene.length);hero.dataset.workstations=String(gpu.workstations);hero.dataset.cityLit=String(gpu.cityLit);return}
     catch(e){gpu.dispose?.();gpu=null;gpuCanvas.style.opacity="0";hero.dataset.renderer="blender3d-scroll";preloadFlight()}
   }
   if(paintFilm(progress,t))return;

@@ -24,7 +24,7 @@ def material(m):
  cam=nt.nodes.new('ShaderNodeCameraData');fade=nt.nodes.new('ShaderNodeMapRange');fade.clamp=True;fade.inputs['From Min'].default_value=38;fade.inputs['From Max'].default_value=105;fade.inputs['To Min'].default_value=1;fade.inputs['To Max'].default_value=.035;nt.links.new(cam.outputs['View Distance'],fade.inputs['Value'])
  mul=nt.nodes.new('ShaderNodeMath');mul.operation='MULTIPLY';nt.links.new(shade.outputs[0],mul.inputs[0]);nt.links.new(fade.outputs['Result'],mul.inputs[1])
  em.inputs['Color'].default_value=(*rgb(m['color'] if is_surface else m['emit']),1)
- strength=nt.nodes.new('ShaderNodeMath');strength.operation='MULTIPLY';strength.inputs[1].default_value=(1.03 if is_surface else m['strength']*1.25);nt.links.new(mul.outputs[0],strength.inputs[0]);nt.links.new(strength.outputs[0],em.inputs['Strength'])
+ strength=nt.nodes.new('ShaderNodeMath');strength.operation='MULTIPLY';strength.inputs[1].default_value=(1.03 if is_surface else m['strength']*1.25);strength.name='Office energy' if 'floor' in m else 'Material energy';nt.links.new(mul.outputs[0],strength.inputs[0]);nt.links.new(strength.outputs[0],em.inputs['Strength'])
  nt.links.new(em.outputs[0],out.inputs['Surface']);a.diffuse_color=(*rgb(m['color']),1);return a
 mats={m['name']:material(m) for m in d['materials']}
 for g in d['groups']:
@@ -46,6 +46,10 @@ scene.view_settings.view_transform='AgX';scene.view_settings.look='AgX - Medium 
 scene.use_nodes=True;nodes=scene.node_tree.nodes;nodes.clear();r=nodes.new('CompositorNodeRLayers');g=nodes.new('CompositorNodeGlare');g.glare_type='FOG_GLOW';g.quality='MEDIUM';g.threshold=.72;g.size=8;g.mix=0
 c=nodes.new('CompositorNodeComposite');scene.node_tree.links.new(r.outputs['Image'],g.inputs['Image']);scene.node_tree.links.new(g.outputs['Image'],c.inputs['Image'])
 for i in frames:
- q=d['cameras'][i];cam.location=q['eye'];cam.rotation_euler=(Vector(q['look'])-cam.location).to_track_quat('-Z','Y').to_euler()
+ q=d['cameras'][i]
+ for m in d['materials']:
+  if 'floor' in m:
+   mats[m['name']].node_tree.nodes['Office energy'].inputs[1].default_value=m['strength']*q['officeLights'][m['floor']]*1.25
+ cam.location=q['eye'];cam.rotation_euler=(Vector(q['look'])-cam.location).to_track_quat('-Z','Y').to_euler()
  cam.data.lens=q['pixelFocal']/960*36;cam.data.shift_x=.5-q['cx']/960;cam.data.shift_y=(q['cy']-316)/960
  scene.render.filepath=str(out/f'{i:03}.png');t=time.time();bpy.ops.render.render(write_still=True);print(f'FRAME {i} {time.time()-t:.2f}s',flush=True)

@@ -3,7 +3,7 @@
 (() => {
 "use strict";
 const TAU=Math.PI*2;
-const materials=[
+const baseMaterials=[
  {name:"Obsidian glass",color:0x172332,emit:0x070b12,strength:.12,metal:.57,rough:.23},
  {name:"Graphite massing",color:0x111922,emit:0x070a10,strength:.08,metal:.32,rough:.55},
  {name:"Roof / concrete",color:0x18202d,emit:0x090d16,strength:.07,metal:.25,rough:.52},
@@ -12,11 +12,32 @@ const materials=[
  {name:"Luminous crown",color:0xb3d4f0,emit:0xa2c8e9,strength:1.02,metal:.15,rough:.27},
  {name:"Light ribbon",color:0x8cb5df,emit:0x93c1ed,strength:1.58,metal:.1,rough:.38},
  {name:"City lights",color:0x7696b6,emit:0x91bde5,strength:1.10,metal:.08,rough:.45},
- {name:"Roadbed",color:0x080c13,emit:0x05070c,strength:.08,metal:.12,rough:.52}
+ {name:"Roadbed",color:0x080c13,emit:0x05070c,strength:.08,metal:.12,rough:.52},
+ {name:"Urban roof outlines",color:0x617b97,emit:0x8eB9e7,strength:.74,metal:.24,rough:.36},
+ {name:"Urban floor lights",color:0x7296b9,emit:0x83baff,strength:1.04,metal:.03,rough:.45},
+ {name:"Urban windows",color:0x4c6c8c,emit:0x79b2df,strength:1.35,metal:.04,rough:.42},
+ {name:"Urban dim windows",color:0x405e78,emit:0x6a9bc3,strength:.46,metal:.06,rough:.42},
+ {name:"Office furniture",color:0x72889f,emit:0x152031,strength:.32,metal:.25,rough:.51},
+ {name:"Office computer cases",color:0x172b3a,emit:0x101a24,strength:.16,metal:.4,rough:.32},
+ {name:"Office monitor bezels",color:0x171f2b,emit:0x22384f,strength:.23,metal:.31,rough:.31}
 ];
+// The office system is driven only by scroll position, so reversing a scroll
+// restores exactly the same active floors. Two staggered energy waves travel
+// vertically through the 64 levels; light fades smoothly at each boundary.
+const officeLevels=p=>Array.from({length:64},(_,k)=>{
+ const x=k/63,phase=TAU*(x*1.65-p*2.35)+(k%3)*.10;
+ const v=.5+.5*Math.cos(phase);
+ const t=Math.max(0,Math.min(1,(v-.23)/.44));
+ return .035+.965*t*t*(3-2*t);
+});
+
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{let m=Math.hypot(...a)||1;return a.map(v=>v/m)};
 function build(world){
+ const materials=baseMaterials.map(m=>({...m}));
+ const floorStart=materials.length;
+ for(let k=0;k<64;k++)materials.push({name:"Office light "+String(k+1).padStart(2,"0"),floor:k,color:0x426b91,emit:0xa1dfff,strength:2.9,metal:.03,rough:.32});
  const groups=materials.map(m=>({name:m.name,positions:[],indices:[]}));
+ let cityLit=0,workstations=0;
  let seed=34197;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  function face(p,idx){const g=groups[idx],at=g.positions.length/3;for(const v of p)g.positions.push(...v);for(let i=1;i<p.length-1;i++)g.indices.push(at,at+i,at+i+1)}
  function ring(x,y,w,d,z,ch=.08){
@@ -38,7 +59,7 @@ function build(world){
  for(let i=-19;i<=19;i++){
   const n=i*2.7;
   for(let off of [-.32,.32]){
-   tube([n+off,-52,.015],[n+off,52,.015],.010,3);tube([-52,n+off,.015],[52,n+off,.015],.010,3);
+   tube([n+off,-52,.015],[n+off,52,.015],.013,9);tube([-52,n+off,.015],[52,n+off,.015],.013,9);
   }
  }
  for(let i=0;i<1150;i++){
@@ -49,9 +70,38 @@ function build(world){
   if(q.type==="tower")continue;
   const far=q.r>24,h=q.h,beacon=q.type==="beacon",detail=q.r<18&&h>2.25,m=far?1:0,edge=far?3:4;
   const [A,B]=box(q.x,q.y,q.w,q.d,0,h,m,2,.07);
-  loop(B,far?.011:.018,edge);
+  loop(B,far?.012:.018,9);
+  // Light every building, including the distant urban fabric. Real surface
+  // strips follow the four façades (not screen-space rectangles).
+  const elevations=Math.max(1,Math.min(36,Math.floor(h/.46)));
+  const ex=q.w/2+.009,ey=q.d/2+.009;
+  for(let j of [0,2,4,6])tube(A[j],B[j],far?.009:.013,9);
+  function wallStrip(side,z,lo,hi,thick,mat){
+   const X=q.x,Y=q.y;
+   let a,b;
+   if(side===0){a=[X+ex*lo,Y-ey,z];b=[X+ex*hi,Y-ey,z]}
+   else if(side===1){a=[X+ex,Y+ey*lo,z];b=[X+ex,Y+ey*hi,z]}
+   else if(side===2){a=[X+ex*hi,Y+ey,z];b=[X+ex*lo,Y+ey,z]}
+   else {a=[X-ex,Y+ey*hi,z];b=[X-ex,Y+ey*lo,z]}
+   face([a,b,[b[0],b[1],z+thick],[a[0],a[1],z+thick]],mat);
+  }
+  for(let k=0;k<elevations;k++){
+   const height=h*(k+.25)/elevations;
+   const band=Math.min(.045,h/elevations*.11);
+   const main=(k+Math.floor(q.r*7))%4===0?10:12;
+   for(let side=0;side<4;side++){
+    wallStrip(side,height,-.89,.89,band,main);
+    if(!far||k%2===0){
+     const n=far?2:3;
+     for(let c=0;c<n;c++){const u=-.78+c*(1.56/n);const active=(k*13+c*7+side*11+Math.floor(q.x*13+q.y*25))%5!==0;
+      wallStrip(side,height+band*2,u,u+.89/n,Math.min(.10,h/elevations*.30),active?11:12);
+     }
+    }
+   }
+  }
+  cityLit++;
   if(!far){
-   for(let j of [0,2,4,6])tube(A[j],B[j],.014,edge);
+   // The illuminated vertical frame is already provided above.
    let podium=h>5?Math.min(1.0,h*.16):.18;
    box(q.x,q.y,q.w*1.1,q.d*1.1,0,podium,1,2,.08);
    if(h>4){let [RA,RB]=box(q.x,q.y,q.w*.67,q.d*.67,h,.16+Math.min(.5,h*.04),2,2,.06);loop(RB,.013,3);if(rand()>.62){tube([q.x,q.y,h+.31],[q.x,q.y,h+.85],.021,4);box(q.x,q.y,.09,.09,h+.83,.06,7,7,.01)}}
@@ -94,11 +144,55 @@ function build(world){
  for(let k=0;k<F;k++){
   const a=floors[k],b=floors[k+1];
   for(let j=0;j<N-1;j++){
-   if(k%4===0)face([a.o[j],a.o[j+1],b.o[j+1],b.o[j]],0);
-   if(k%5===0)face([a.i[j+1],a.i[j],b.i[j],b.i[j+1]],0);
-   if(k%2===0)face([a.i[j],a.i[j+1],a.o[j+1],a.o[j]],2)
+   if(k%4===0 && j>=3 && j<=12)face([a.o[j],a.o[j+1],b.o[j+1],b.o[j]],0);
+   if(k%5===0 && j>=3 && j<=12)face([a.i[j+1],a.i[j],b.i[j],b.i[j+1]],0);
+   face([a.i[j],a.i[j+1],a.o[j+1],a.o[j]],2)
   }
-  face([a.o[0],a.i[0],b.i[0],b.o[0]],1);face([a.i[N-1],a.o[N-1],b.o[N-1],b.i[N-1]],1);
+  // Keep the C-shaped open ends, with the structural ribs supporting them.
+  // Furnished office floors can now be seen from both sides of the gap.
+  const floorZ=a.o[0][2],lit=floorStart+k;
+  // Closed interior desks, cabinets, displays, monitor stands, keyboard
+  // and chairs. The screen front and overhead strips are separate geometry
+  // grouped by floor, so their light level really changes independently.
+  const put=(x,y,n,t,u,v,z)=>[x+t[0]*u+n[0]*v,y+t[1]*u+n[1]*v,z];
+  function obox(x,y,n,t,z,w,d,h,mat){
+   const pts=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]];
+   shell(pts.map(([u,v])=>put(x,y,n,t,u,v,z)),pts.map(([u,v])=>put(x,y,n,t,u,v,z+h)),mat)
+  }
+  for(let j of [0,3,7,11,15,16]){
+   const u=a.o[j],v=a.i[j],center=mix(v,u,j===0||j===16?.57:.62);
+   const n=unit([u[0]-v[0],u[1]-v[1],0]),t=[-n[1],n[0],0];
+   const [x,y]=center;
+   const pos=(u,v,z)=>put(x,y,n,t,u,v,floorZ+z);
+   // Desk and legs; one tower PC, chair, monitor stand and display per seat.
+   obox(x,y,n,t,floorZ+.105,.37,.22,.025,13);
+   for(const off of [-.135,.135]){const L=pos(off,-.062,.018);obox(L[0],L[1],n,t,L[2],.030,.045,.086,13)}
+   const pc=pos(.13,.006,.13);obox(pc[0],pc[1],n,t,pc[2],.075,.095,.135,14);
+   const led=pos(.13,.058,.176);face([put(led[0],led[1],n,t,-.014,0,led[2]),put(led[0],led[1],n,t,.014,0,led[2]),put(led[0],led[1],n,t,.014,0,led[2]+.025),put(led[0],led[1],n,t,-.014,0,led[2]+.025)],lit);
+   const mon=pos(-.035,-.005,.148);obox(mon[0],mon[1],n,t,mon[2],.038,.052,.045,14);
+   obox(mon[0],mon[1],n,t,floorZ+.185,.235,.035,.15,15);
+   // Front and back lit panels remain legible on a moving camera.
+   for(const side of [-1,1]){
+    let z=floorZ+.197;const d=side*.0185;
+    face([put(mon[0],mon[1],n,t,-.106,d,z),put(mon[0],mon[1],n,t,.106,d,z),put(mon[0],mon[1],n,t,.106,d,z+.126),put(mon[0],mon[1],n,t,-.106,d,z+.126)],lit);
+    // Fine dashboard strokes modelled atop each display.
+    const dd=side*.0195;
+    for(let b=0;b<3;b++){const v=z+.025+b*.033;
+     face([put(mon[0],mon[1],n,t,-.085,dd,v),put(mon[0],mon[1],n,t,.055-b*.020,dd,v),put(mon[0],mon[1],n,t,.055-b*.020,dd,v+.008),put(mon[0],mon[1],n,t,-.085,dd,v+.008)],14)
+    }
+   }
+   const key=pos(-.04,.072,.135);obox(key[0],key[1],n,t,key[2],.19,.045,.009,14);
+   const seat=pos(-.035,-.15,.058);obox(seat[0],seat[1],n,t,seat[2],.118,.115,.033,13);
+   const chair=pos(-.035,-.2,.080);obox(chair[0],chair[1],n,t,chair[2],.118,.025,.115,14);
+   const led1=pos(-.18,0,.378),led2=pos(.18,0,.378);tube(led1,led2,.018,lit,4);
+   workstations++;
+  }
+  // Individually illuminated perimeter strips reinforce the floor's on/off
+  // state even at a distance; the permanent external structure stays lit.
+  for(let j=0;j<N-1;j++){
+   const u=mix(a.i[j],a.o[j],.85),v=mix(a.i[j+1],a.o[j+1],.85);
+   if(j%2===0||j===N-2)tube([u[0],u[1],floorZ+.36],[v[0],v[1],floorZ+.36],.016,lit,4);
+  }
  }
  for(let k=0;k<=F;k++){
   const a=floors[k],r=k%5===0?.025:.014,m=k%5===0?4:3;
@@ -139,7 +233,7 @@ function build(world){
  for(let k=0;k<3;k++){
   let z=.13+k*.18,r=2.4-k*.18;const a=[],b=[];for(let j=0;j<28;j++){let t=TAU*j/28;a.push([r*Math.cos(t),r*Math.sin(t),z]);b.push([r*Math.cos(t),r*Math.sin(t),z+.16])}shell(a,b,1,2);loop(b,.018,4)
  }
- return {materials,groups:groups.filter(g=>g.indices.length),buildingCount:world.length,tower:{floors:F,footprint:"C-shaped open curved shaft",height:32}};
+ return {materials,groups:groups.filter(g=>g.indices.length),buildingCount:world.length,cityLit,workstations,tower:{floors:F,footprint:"C-shaped open curved shaft",height:32}};
 }
-window.LUMENVA_MESH={build,materials};
+window.LUMENVA_MESH={build,materials:baseMaterials,officeLevels};
 })();

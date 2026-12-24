@@ -163,3 +163,11 @@ html[data-motion=off] .hero{height:auto}
 }
 html[data-motion=off] .hero{height:auto}
 @media(prefers-reduced-motion:reduce){html:not([data-flight-opt-in=true]) .hero{height:auto}html:not([data-flight-opt-in=true]) .flight-readout{display:none}}
+
+/* City Lights — readable copy over a fully illuminated city, and a concise
+   office-floor indicator during the camera's close approach. */
+.city-background{background:#080b12 url('assets/city-volume/000.webp?v=4') center center/cover no-repeat}
+.city-vignette{background:linear-gradient(90deg,rgba(0,0,0,.79) 0%,rgba(0,0,0,.58) 32%,rgba(0,0,0,.15) 52%,transparent 80%),linear-gradient(0deg,#0009 0%,transparent 30%)}
+.flight-readout{filter:drop-shadow(0 3px 7px #000);width:min(245px,68vw)}
+.flight-meta{color:#d2e3f2}
+@media(max-width:790px){.city-background{background-position:66% 0;background-size:auto 78%}.city-vignette{background:linear-gradient(0deg,#080b12f8 0%,#080b12ed 21%,#080b12a0 39%,#080b1240 58%,transparent 76%)}}

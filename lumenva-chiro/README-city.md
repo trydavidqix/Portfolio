@@ -21,3 +21,6 @@ A torre curva em C possui 64 andares e é modelada como volumes fechados, com pi
 
 ## City Flight — acabamento V14
 A cidade aprovada preserva sua torre curva e passa a usar materiais de grafite e vidro menos saturados, terraços técnicos adicionais, iluminação seletiva das fachadas e névoa de profundidade. A câmera percorre um arco mais longo com reenquadramento gradual, uma abertura maior durante a órbita e indicação discreta da etapa do voo. O mesmo modelo e a mesma câmera geram os 31 quadros de contingência Blender, re-renderizados para esta versão. O voo é reversível, sem interromper a rolagem natural; as imagens originais dos projetos permanecem intactas. Os destaques de galeria, serviços e formulários mantêm a paleta aprovada.
+
+## City Lights — V15
+A malha urbana recebe contornos de cobertura, nervuras e faixas luminosas por pavimento em todos os edifícios. A torre tem 64 andares mobiliados com seis estações por andar (384 computadores), mesas, monitores, gabinetes, teclados e cadeiras. Cada grupo de escritório possui intensidade de luz própria determinada por uma função contínua do progresso da rolagem, reversível; as mesmas intensidades são aplicadas aos quadros do Blender. A câmera se aproxima da abertura do edifício antes de voltar ao panorama. Nenhum recurso dos projetos originais foi alterado.
