@@ -30,3 +30,6 @@ Uma onda de iluminação percorre as fachadas, janelas, coberturas e ruas dos 1.
 
 ## Lumenva Studio — V17
 A identidade empresarial fica separada do portfólio pessoal de criação. A Lumenva tem três frentes: Agency, Labs e Games. O site não inclui o perfil Creator, mídia kit ou streaming; as fichas dos cinco projetos de tecnologia e jogos ligam diretamente aos repositórios públicos correspondentes. A cidade, a câmera e os efeitos de iluminação da V16 permanecem intactos.
+
+## City Flight — V18
+No final do voo, o panorama permanece visível até a área fixada sair da tela. A antiga cortina preta de tela inteira foi substituída por um degradê restrito à borda inferior e o espaçamento antes do estúdio foi reduzido. A trajetória, a onda de energia da cidade, a iluminação dos escritórios e os cinco projetos da V17 permanecem intactos.
