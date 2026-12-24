@@ -16,6 +16,7 @@ function create(canvas,world){
   const mesh=new THREE.Mesh(g,mats.get(part.name));mesh.name=part.name;scene.add(mesh);
  }
  const dynamic=model.materials.filter(m=>Number.isInteger(m.floor)).map(m=>({floor:m.floor,mat:mats.get(m.name),base:new THREE.Color(m.color),strength:m.strength}));
+ const urbanDynamic=model.materials.filter(m=>Number.isInteger(m.urbanBand)).map(m=>({band:m.urbanBand,mat:mats.get(m.name),base:new THREE.Color(m.color),strength:m.strength}));
  const hemi=new THREE.HemisphereLight(0xc0d4e5,0x080a10,.8);scene.add(hemi);
  function light(hex,intensity,x,y,z){const d=new THREE.DirectionalLight(hex,intensity);d.position.set(x,y,z);scene.add(d)}
  light(0xc0d7f0,1.35,16,-21,48);light(0x6488ba,.76,-24,17,30);light(0x8eb4de,.45,13,12,16);
@@ -47,11 +48,13 @@ function create(canvas,world){
   if(w!==lastW||h!==lastH||d!==lastD){let px=Math.min(1.5,d);renderer.setPixelRatio(px);renderer.setSize(w,h,false);target.setSize(Math.round(w*px),Math.round(h*px));material.uniforms.texel.value.set(1/(w*px),1/(h*px));lastW=w;lastH=h;lastD=d}
   const levels=window.LUMENVA_MESH.officeLevels(q.progress);
   for(const d of dynamic){const v=levels[d.floor];d.mat.emissiveIntensity=d.strength*v;d.mat.color.copy(d.base).multiplyScalar(.07+v*.93)}
+  const cityLevels=window.LUMENVA_MESH.cityLevels(q.progress);
+  for(const d of urbanDynamic){const v=cityLevels[d.band];d.mat.emissiveIntensity=d.strength*1.12*v;d.mat.color.copy(d.base).multiplyScalar(Math.sqrt(v))}
   camera.position.set(...q.eye);camera.lookAt(...q.look);camera.aspect=w/h;
   camera.fov=2*Math.atan(h/(2*q.pixelFocal))*180/Math.PI;camera.updateProjectionMatrix();camera.projectionMatrix.elements[8]=1-2*q.cx/w;camera.projectionMatrix.elements[9]=2*q.cy/h-1;
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(screen,ortho);if(shaderFailed||renderer.getContext?.().isContextLost?.())throw new Error("WebGL renderer unavailable");
  }
- return {render,meshCount:model.groups.length,triangleCount:model.groups.reduce((n,g)=>n+g.indices.length/3,0),workstations:model.workstations,cityLit:model.cityLit,dispose(){target.dispose();renderer.dispose()}};
+ return {render,meshCount:model.groups.length,triangleCount:model.groups.reduce((n,g)=>n+g.indices.length/3,0),workstations:model.workstations,cityLit:model.cityLit,cityBands:model.cityBands,dispose(){target.dispose();renderer.dispose()}};
 }
 window.LUMENVA_GPU={create};window.dispatchEvent(new Event("lumenva-gpu-ready"));

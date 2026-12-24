@@ -24,3 +24,6 @@ A cidade aprovada preserva sua torre curva e passa a usar materiais de grafite e
 
 ## City Lights — V15
 A malha urbana recebe contornos de cobertura, nervuras e faixas luminosas por pavimento em todos os edifícios. A torre tem 64 andares mobiliados com seis estações por andar (384 computadores), mesas, monitores, gabinetes, teclados e cadeiras. Cada grupo de escritório possui intensidade de luz própria determinada por uma função contínua do progresso da rolagem, reversível; as mesmas intensidades são aplicadas aos quadros do Blender. A câmera se aproxima da abertura do edifício antes de voltar ao panorama. Nenhum recurso dos projetos originais foi alterado.
+
+## City Energy — V16
+Uma onda de iluminação percorre as fachadas, janelas, coberturas e ruas dos 1.032 edifícios em 16 distritos concêntricos. A luminosidade de cada distrito é calculada continuamente pelo progresso da rolagem, não por temporizador: o mesmo movimento em sentido contrário restaura as intensidades anteriores. A onda é aplicada às malhas reais no WebGL e aos 31 novos quadros do Blender; o modelo de escritórios, a iluminação dos PCs e a câmera da V15 foram mantidos.

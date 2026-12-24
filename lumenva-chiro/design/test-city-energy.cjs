@@ -1,0 +1,13 @@
+const assert=require("node:assert/strict"), fs=require("node:fs"), vm=require("node:vm"), path=require("node:path");
+const context={window:{}};vm.createContext(context);
+for(const filename of ["city-geometry.js","city-mesh.js","city-camera.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../dist",filename),"utf8"),context);
+const M=context.window.LUMENVA_MESH, world=context.window.LUMENVA_CITY_GEOMETRY, scene=M.build(world);
+assert.equal(scene.cityBands,16);assert.equal(scene.cityLit,1032);assert.equal(scene.workstations,384);
+const materials=scene.materials.filter(m=>Number.isInteger(m.urbanBand));
+assert.equal(materials.length,64);
+for(let b=0;b<16;b++)assert(scene.groups.some(g=>g.name.endsWith("District "+String(b+1).padStart(2,"0"))&&g.indices.length>0));
+const a=M.cityLevels(0),b=M.cityLevels(.22),c=M.cityLevels(.44),d=M.cityLevels(.66),e=M.cityLevels(.85),crest=v=>v.indexOf(Math.max(...v));
+assert(a.every(x=>x===1));assert(crest(b)<crest(c)&&crest(c)<crest(d)&&crest(d)<crest(e));assert(Math.max(...c)-Math.min(...c)>1);
+assert.deepEqual(M.cityLevels(.44),c);assert.deepEqual(M.cityLevels(0),a);
+for(let i=0;i<101;i++)assert(M.cityLevels(i/100).every(x=>Number.isFinite(x)&&x>.3&&x<1.9));
+console.log("16 districts; illuminated crest travels forward: "+[b,c,d,e].map(crest).join(" → ")+"; reversibility confirmed.");
