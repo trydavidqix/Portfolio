@@ -171,3 +171,23 @@ html[data-motion=off] .hero{height:auto}
 .flight-readout{filter:drop-shadow(0 3px 7px #000);width:min(245px,68vw)}
 .flight-meta{color:#d2e3f2}
 @media(max-width:790px){.city-background{background-position:66% 0;background-size:auto 78%}.city-vignette{background:linear-gradient(0deg,#080b12f8 0%,#080b12ed 21%,#080b12a0 39%,#080b1240 58%,transparent 76%)}}
+
+/* Three independent divisions — a balanced portfolio without a Creator card. */
+@media(min-width:1051px){
+ .work-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .work-grid .work-card:not(.featured) .card-bottom{flex-wrap:wrap}
+ .work-grid .work-card:not(.featured) .card-bottom h3{font-size:clamp(20px,1.8vw,28px)}
+}
+@media(min-width:791px) and (max-width:1050px){
+ .work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .work-grid .work-card.featured{grid-column:1/-1;grid-row:auto}
+ .work-grid .work-card.featured .card-media{aspect-ratio:2}
+}
+.work-grid.is-filtered .work-card.featured{grid-column:1/-1;grid-row:auto}
+.division-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:790px){
+ .division-grid{grid-template-columns:1fr}
+ .division-grid a,.division-grid a:nth-child(even),.division-grid a:nth-child(odd){min-height:0;padding:23px 4px;border-right:0;border-bottom:1px solid #242424}
+ .division-grid a:last-child{border-bottom:0}
+ .division-grid a span{margin-bottom:13px}
+}

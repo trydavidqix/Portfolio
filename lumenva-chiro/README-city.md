@@ -27,3 +27,6 @@ A malha urbana recebe contornos de cobertura, nervuras e faixas luminosas por pa
 
 ## City Energy — V16
 Uma onda de iluminação percorre as fachadas, janelas, coberturas e ruas dos 1.032 edifícios em 16 distritos concêntricos. A luminosidade de cada distrito é calculada continuamente pelo progresso da rolagem, não por temporizador: o mesmo movimento em sentido contrário restaura as intensidades anteriores. A onda é aplicada às malhas reais no WebGL e aos 31 novos quadros do Blender; o modelo de escritórios, a iluminação dos PCs e a câmera da V15 foram mantidos.
+
+## Lumenva Studio — V17
+A identidade empresarial fica separada do portfólio pessoal de criação. A Lumenva tem três frentes: Agency, Labs e Games. O site não inclui o perfil Creator, mídia kit ou streaming; as fichas dos cinco projetos de tecnologia e jogos ligam diretamente aos repositórios públicos correspondentes. A cidade, a câmera e os efeitos de iluminação da V16 permanecem intactos.
